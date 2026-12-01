@@ -22,7 +22,7 @@
 
 ## 🌈 项目介绍
 
-Ops-Go UI 是 Ops-Go 运维管理系统的前端项目，基于 Vue 3 + TypeScript + Vite + Element Plus 技术栈构建。提供现代化的用户界面，支持主机管理、Web Terminal、会话审计、权限管理等功能。
+Ops-Go UI 是 Ops-Go 运维管理系统的前端项目，基于 Vue 3 + TypeScript + Vite + Element Plus 技术栈构建。提供现代化的用户界面，覆盖主机管理、Web Terminal 与 SFTP、会话审计、批量任务、监控告警与多条件组合告警、日志中心、CMDB 资产管理与自动发现、数据库运维（实例 / SQL 查询 / 备份 / 监控）以及细粒度权限管理等功能。后端路由由菜单接口动态下发，按钮级权限通过 `v-auth` 指令控制。
 
 ### 核心特性
 
