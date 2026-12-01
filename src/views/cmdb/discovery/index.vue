@@ -10,9 +10,20 @@
 
                 <el-form label-width="110px" class="mb15">
                     <el-form-item label="选择主机" v-if="state.source === 'ssh'">
-                        <el-select v-model="state.ssh.instanceIds" multiple filterable placeholder="请选择纳管主机" class="w100" style="max-width: 600px">
+                        <el-select v-model="state.ssh.instanceIds" multiple filterable placeholder="请选择纳管主机" class="w100" style="max-width: 600px" @change="onHostsChange">
                             <el-option v-for="item in instanceOptions" :key="item.id" :label="`${item.name}（${item.ip}）`" :value="item.id" />
                         </el-select>
+                    </el-form-item>
+                    <el-form-item label="使用凭证" v-if="state.source === 'ssh' && state.ssh.instanceIds.length">
+                        <div class="host-key-table">
+                            <div class="host-key-row" v-for="hostId in state.ssh.instanceIds" :key="hostId">
+                                <span class="host-key-name">{{ hostName(hostId) }}</span>
+                                <el-select v-model="state.ssh.keyIds[hostId]" placeholder="选择凭证（默认自动）" clearable size="small" style="width: 260px">
+                                    <el-option v-for="k in sshKeysOf(hostId)" :key="k.id" :label="`${k.name}（${k.type === 2 ? '密钥' : '密码'} / ${k.protocol || 'SSH'}）`" :value="k.id" />
+                                </el-select>
+                            </div>
+                        </div>
+                        <div class="form-tip">若某主机绑定了多个凭证，请指定用于 SSH 采集的凭证；留空则自动选择第一个可用 SSH 凭证。</div>
                     </el-form-item>
                     <el-form-item label="IP 网段" v-if="state.source === 'network'">
                         <el-input v-model="state.network.ipRanges" type="textarea" :rows="2" placeholder="支持 CIDR（192.168.1.0/24）、范围（192.168.1.1-100）或单个 IP，多个用逗号分隔，单次最多 256 个 IP" style="max-width: 600px" />
@@ -105,7 +116,7 @@ const state = reactive({
     tasks: [] as RowCmdbDiscoveryTaskType[],
     results: [] as RowCmdbDiscoveryResultType[],
     currentTaskId: 0,
-    ssh: { instanceIds: [] as number[] },
+    ssh: { instanceIds: [] as number[], keyIds: {} as Record<number, number> },
     network: { ipRanges: '' },
     snmp: { targets: '', community: '' },
 });
@@ -122,6 +133,22 @@ const loadInstances = async () => {
         const res = await instanceApi.getInstanceList({});
         if (res && res.code == 200) instanceOptions.value = res.data || [];
     } catch (error) { /* 降级为空 */ }
+};
+
+const hostName = (id: number) => instanceOptions.value.find((h: any) => h.id === id)?.name || `#${id}`;
+// 只展示 SSH 协议凭证（RDP 等不能用于 SSH 采集）
+const sshKeysOf = (hostId: number) => {
+    const host = instanceOptions.value.find((h: any) => h.id === hostId);
+    return (host?.bindingKeys || []).filter((k: any) => !k.protocol || k.protocol.toUpperCase() === 'SSH');
+};
+// 主机选择变化时，为新选中的主机预设第一个 SSH 凭证，移除已取消主机的配置
+const onHostsChange = (ids: number[]) => {
+    const next: Record<number, number> = {};
+    ids.forEach((id) => {
+        const keys = sshKeysOf(id);
+        next[id] = state.ssh.keyIds[id] || (keys.length ? keys[0].id : 0);
+    });
+    state.ssh.keyIds = next;
 };
 
 const loadTasks = async () => {
@@ -161,7 +188,7 @@ const onCreate = async () => {
             ElMessage.warning('请选择至少一台纳管主机');
             return;
         }
-        config = { instanceIds: state.ssh.instanceIds };
+        config = { instanceIds: state.ssh.instanceIds, keyIds: state.ssh.keyIds };
     } else if (state.source === 'network') {
         const ranges = state.network.ipRanges.split(/[,，\n]/).map((s) => s.trim()).filter(Boolean);
         if (ranges.length === 0) {
@@ -245,4 +272,7 @@ onBeforeUnmount(() => {
 :deep(.el-card) { height: 100%; display: flex; flex-direction: column; }
 :deep(.el-card__body) { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
 .form-tip { font-size: 12px; color: var(--el-text-color-secondary); }
+.host-key-table { width: 100%; max-width: 600px; border: 1px solid var(--el-border-color-lighter); border-radius: 4px; padding: 6px 10px; }
+.host-key-row { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.host-key-name { width: 140px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>
