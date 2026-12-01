@@ -235,5 +235,25 @@ export function useCmdbApi() {
                 data,
             });
         },
+
+        // 资产发现
+        getDiscoveryPage: (data: object) => {
+            return request({ url: '/api/cmdb/discovery/page', method: 'post', data });
+        },
+        createDiscovery: (data: object) => {
+            return request({ url: '/api/cmdb/discovery/create', method: 'post', data });
+        },
+        getDiscoveryDetail: (data: object) => {
+            return request({ url: '/api/cmdb/discovery/detail', method: 'post', data });
+        },
+        getDiscoveryResults: (data: object) => {
+            return request({ url: '/api/cmdb/discovery/results', method: 'post', data });
+        },
+        importDiscovery: (data: object) => {
+            return request({ url: '/api/cmdb/discovery/import-selected', method: 'post', data });
+        },
+        deleteDiscovery: (data: object) => {
+            return request({ url: '/api/cmdb/discovery/delete', method: 'post', data });
+        },
     };
 }

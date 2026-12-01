@@ -570,6 +570,90 @@ declare type MonitorGroupRuleTestResultType = {
 	message: string;
 };
 
+declare type RowDbInstanceType = {
+	id: number;
+	name: string;
+	type: string;
+	host: string;
+	port: number;
+	database: string;
+	username: string;
+	options: string;
+	enabled: string;
+	status: string;
+	lastCheckAt: number;
+	createBy: string;
+	updateBy: string;
+	remark: string;
+	createdAt: string;
+	updatedAt: string;
+};
+
+declare interface DbInstanceState {
+	tableData: TableType & { data: RowDbInstanceType[] };
+}
+
+declare type RowDbQueryLogType = {
+	id: number;
+	instanceId: number;
+	instanceName: string;
+	dbType: string;
+	sqlText: string;
+	rowsCount: number;
+	durationMs: number;
+	success: string;
+	errorMessage: string;
+	operator: string;
+	allowWrite: string;
+	createdAt: string;
+};
+
+declare type DbQueryResultType = {
+	columns: string[];
+	rows: Record<string, any>[];
+	durMs: number;
+	message: string;
+};
+
+declare type RowDbBackupPolicyType = {
+	id: number;
+	instanceId: number;
+	intervalSec: number;
+	retainDays: number;
+	enabled: string;
+	lastRunAt: number;
+	remark: string;
+	createdAt: string;
+};
+
+declare type RowDbBackupRecordType = {
+	id: number;
+	instanceId: number;
+	instanceName: string;
+	dbType: string;
+	fileName: string;
+	filePath: string;
+	sizeBytes: number;
+	status: string;
+	durationMs: number;
+	errorMessage: string;
+	operator: string;
+	createdAt: string;
+};
+
+declare type RowDbMetricType = {
+	id: number;
+	instanceId: number;
+	connections: number;
+	qps: number;
+	slowQueries: number;
+	replDelaySec: number;
+	role: string;
+	status: string;
+	errorMessage: string;
+	createdAt: string;
+};
+
 declare type RowMonitorNotifyLogType = {
 	id: number;
 	eventId: number;
@@ -802,6 +886,32 @@ declare type RowCmdbCertRuleType = {
 	createBy: string;
 	createdAt: string;
 	updatedAt: string;
+};
+
+declare type RowCmdbDiscoveryTaskType = {
+	id: number;
+	source: string;
+	targetConfig: string;
+	status: string;
+	foundCount: number;
+	startedAt: number;
+	finishedAt: number;
+	error: string;
+	createBy: string;
+	remark: string;
+	createdAt: string;
+};
+
+declare type RowCmdbDiscoveryResultType = {
+	id: number;
+	taskId: number;
+	ip: string;
+	modelType: string;
+	name: string;
+	status: string;
+	detail: string;
+	assetId: number;
+	createdAt: string;
 };
 
 declare type RowCmdbCertExpiringType = {
