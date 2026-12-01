@@ -45,14 +45,14 @@
 			<div class="wb-terminal-tabs">
 				<div
 					v-for="tab in state.tabs"
-					:key="tab.instance.id"
+					:key="tab.uid"
 					class="wb-tab"
-					:class="{ active: tab.instance.id === state.activeInstanceId }"
-					@click="switchTab(tab.instance.id)"
+					:class="{ active: tab.uid === state.activeTabUid }"
+					@click="switchTab(tab.uid)"
 				>
-					<span class="wb-tab-name" :title="`${tab.instance.name} (${tab.instance.ip})`">{{ tab.instance.name }}</span>
+					<span class="wb-tab-name" :title="tabTitle(tab)">{{ tabLabel(tab) }}</span>
 					<el-tag size="small" :type="tab.statusType" class="wb-tab-status">{{ tab.status || '未连接' }}</el-tag>
-					<el-icon class="wb-tab-close" @click.stop="closeTab(tab.instance.id)"><ele-Close /></el-icon>
+					<el-icon class="wb-tab-close" @click.stop="closeTab(tab.uid)"><ele-Close /></el-icon>
 				</div>
 				<div v-if="state.tabs.length === 0" class="wb-tab-empty">未打开主机</div>
 			</div>
@@ -122,8 +122,8 @@
 			</div>
 			<div class="wb-terminal-body">
 				<div v-if="!activeTab" class="wb-empty">请选择左侧分组下的主机</div>
-			<template v-for="tab in state.tabs" :key="tab.instance.id">
-				<div v-show="tab.instance.id === state.activeInstanceId" :id="`terminal-${tab.instance.id}`" class="wb-terminal-container"></div>
+			<template v-for="tab in state.tabs" :key="tab.uid">
+				<div v-show="tab.uid === state.activeTabUid" :id="getTerminalContainerId(tab.uid)" class="wb-terminal-container"></div>
 			</template>
 			</div>
 		</div>
@@ -214,8 +214,9 @@ interface SshGroup {
 	instances: SshInstance[];
 }
 
-// 主机标签页
+// 主机标签页（uid 标识一次连接，instance.id 仅标识主机，允许同主机多会话并存）
 interface Tab {
+	uid: number;
 	instance: SshInstance;
 	keyId: number | null;
 	status: string;
@@ -267,7 +268,12 @@ const loadFontSetting = () => {
 
 const treeRef = ref();
 
-// 终端会话：每个主机一个，独立于响应式 state
+// 每个标签页/连接分配唯一 uid，保证同一主机可同时打开多个独立 SSH 会话
+let tabIdSeq = 0;
+const nextTabId = () => ++tabIdSeq;
+const getTerminalContainerId = (uid: number) => `terminal-${uid}`;
+
+// 终端会话：每个标签页一个，按 uid 索引，独立于响应式 state
 const sessions = new Map<number, TermSession>();
 
 // el-tree 双击前会先触发两次 node-click，用短延时区分单击连接与双击选凭证
@@ -279,9 +285,10 @@ const state = reactive({
 	displayTree: [] as any[],
 	groupKeyword: '',
 	tabs: [] as Tab[],
-	activeInstanceId: null as number | null,
+	activeTabUid: null as number | null,
 	selectedKeyId: null as number | null,
-	pendingInstanceId: null as number | null,
+	pendingTabUid: null as number | null, // socket 模式：等待选凭证的标签 uid
+	pendingInstanceId: null as number | null, // preconnect 模式：待新建会话的主机 id
 	keyOptions: [] as SshKey[], // 可选登录凭证（socket 模式来自服务端，preconnect 模式来自分组树）
 	keyDialogVisible: false,
 	// socket：WebSocket 已建立、由服务端 credentials 触发；preconnect：双击后连接前选择
@@ -291,9 +298,23 @@ const state = reactive({
 	terminalFontSize: DEFAULT_FONT.fontSize,
 });
 
-const activeTab = computed<Tab | null>(() => state.tabs.find((t) => t.instance.id === state.activeInstanceId) || null);
+const activeTab = computed<Tab | null>(() => state.tabs.find((t) => t.uid === state.activeTabUid) || null);
 
-const getTab = (id: number): Tab | undefined => state.tabs.find((t) => t.instance.id === id);
+const getTab = (uid: number): Tab | undefined => state.tabs.find((t) => t.uid === uid);
+
+// 按主机 id 查找该主机的全部标签（数组中靠后 = 较新打开）
+const getTabsByInstance = (instanceId: number): Tab[] => state.tabs.filter((t) => t.instance.id === instanceId);
+
+// 标签标题：同主机多会话时追加密钥名，避免多个同名标签无法区分
+const tabLabel = (tab: Tab): string => {
+	if (getTabsByInstance(tab.instance.id).length < 2) return tab.instance.name;
+	const keyName = tab.instance.keys.find((k) => k.id === tab.keyId)?.name;
+	return keyName ? `${tab.instance.name}（${keyName}）` : tab.instance.name;
+};
+const tabTitle = (tab: Tab): string => {
+	const keyName = tab.instance.keys.find((k) => k.id === tab.keyId)?.name;
+	return `${tab.instance.name} (${tab.instance.ip})${keyName ? ` - ${keyName}` : ''}`;
+};
 
 // 分组搜索过滤（同时匹配分组名与主机名）
 const filterNode = (value: string, data: any) => {
@@ -368,16 +389,18 @@ const onNodeDblClick = (data: any) => {
 };
 
 // 双击主机：直接复用分组树中该主机的可用凭证填充选择框，不创建标签页与 socket
+// 确认时始终新建一个独立的 SSH 会话（即使该主机已打开），见 onConfirmKey
 const openHostWithKeyPicker = (instance: SshInstance) => {
 	if (instance.keys.length === 0) {
 		// 与单击连接的零凭证分支保持一致：给出警告标签，不弹框
-		let tab = getTab(instance.id);
-		if (!tab) {
-			state.tabs.push({ instance, keyId: null, status: '', statusType: 'info', connecting: false });
-			state.activeInstanceId = instance.id;
-			tab = getTab(instance.id);
+		const existing = getTabsByInstance(instance.id);
+		let tab: Tab | undefined;
+		if (existing.length) {
+			tab = existing[existing.length - 1];
+			switchTab(tab.uid);
 		} else {
-			switchTab(instance.id);
+			const uid = createTab(instance, null);
+			tab = getTab(uid);
 		}
 		if (tab) {
 			tab.status = '该主机没有可用的登录凭证';
@@ -385,9 +408,10 @@ const openHostWithKeyPicker = (instance: SshInstance) => {
 		}
 		return;
 	}
-	// 已打开该主机时预选当前凭证，方便直接换成另一个凭证重连
-	const currentKeyId = getTab(instance.id)?.keyId;
+	// 已打开该主机时预选最近会话的凭证，但确认时仍新建独立会话
+	const currentKeyId = getTabsByInstance(instance.id).slice(-1)[0]?.keyId;
 	state.keyOptions = instance.keys;
+	state.pendingTabUid = null;
 	state.pendingInstanceId = instance.id;
 	state.selectedKeyId =
 		currentKeyId != null && instance.keys.some((key) => key.id === currentKeyId)
@@ -425,18 +449,31 @@ const findInstance = (groups: SshGroup[], instanceId: number): SshInstance | nul
 	return null;
 };
 
-// 打开一台主机：已打开则切换，否则新建标签页并立即建立 SSH 连接
+// 新建一个标签页并返回其 uid，所有新建标签处统一调用
+const createTab = (
+	instance: SshInstance,
+	keyId: number | null,
+	status = '',
+	statusType: Tab['statusType'] = 'info',
+	connecting = false
+): number => {
+	const uid = nextTabId();
+	state.tabs.push({ uid, instance, keyId, status, statusType, connecting });
+	state.activeTabUid = uid;
+	return uid;
+};
+
+// 打开一台主机：已打开则切换到该主机最近打开的会话，否则新建标签页并立即建立 SSH 连接
 const openHost = async (instance: SshInstance) => {
-	const existing = getTab(instance.id);
-	if (existing) {
-		switchTab(instance.id);
+	const existing = getTabsByInstance(instance.id);
+	if (existing.length) {
+		switchTab(existing[existing.length - 1].uid);
 		return;
 	}
-	state.tabs.push({ instance, keyId: null, status: '', statusType: 'info', connecting: false });
-	state.activeInstanceId = instance.id;
+	const uid = createTab(instance, null);
 
 	if (instance.keys.length === 0) {
-		const tab = getTab(instance.id);
+		const tab = getTab(uid);
 		if (tab) {
 			tab.status = '该主机没有可用的登录凭证';
 			tab.statusType = 'warning';
@@ -445,18 +482,18 @@ const openHost = async (instance: SshInstance) => {
 	}
 	// 立即建立终端与 SSH WebSocket 连接；若服务端返回多个凭证会再弹出选择框
 	await nextTick();
-	openConnection(instance);
+	openConnection(uid, instance);
 };
 
 // 切换激活的标签页
-const switchTab = (id: number) => {
-	state.activeInstanceId = id;
-	nextTick(() => fitTerminal(id));
+const switchTab = (uid: number) => {
+	state.activeTabUid = uid;
+	nextTick(() => fitTerminal(uid));
 };
 
-// 关闭标签页：断开该主机的 SSH 与 SFTP 连接
-const closeTab = (id: number) => {
-	const sess = sessions.get(id);
+// 关闭标签页：断开该会话的 SSH 连接（SFTP 跟随活动标签自动切换）
+const closeTab = (uid: number) => {
+	const sess = sessions.get(uid);
 	if (sess) {
 		if (sess.socket) {
 			try {
@@ -476,74 +513,71 @@ const closeTab = (id: number) => {
 		} catch (e) {
 			// 忽略
 		}
-		sessions.delete(id);
+		sessions.delete(uid);
 	}
-	const idx = state.tabs.findIndex((t) => t.instance.id === id);
+	const idx = state.tabs.findIndex((t) => t.uid === uid);
 	if (idx > -1) state.tabs.splice(idx, 1);
-	if (state.activeInstanceId === id) {
+	if (state.activeTabUid === uid) {
 		const next = state.tabs[state.tabs.length - 1];
-		state.activeInstanceId = next ? next.instance.id : null;
+		state.activeTabUid = next ? next.uid : null;
 	}
-	if (state.pendingInstanceId === id) {
-		state.pendingInstanceId = null;
+	if (state.pendingTabUid === uid) {
+		state.pendingTabUid = null;
 		state.keyDialogMode = null;
 		state.keyDialogVisible = false;
 	}
 };
 
-// 确认选择的凭证：preconnect 模式先建标签页再带凭证连接；socket 模式沿用已建立的 WebSocket
+// 确认选择的凭证：preconnect 模式始终新建一个独立 SSH 会话；socket 模式沿用已建立的 WebSocket
 const onConfirmKey = () => {
-	if (state.pendingInstanceId == null) return;
-	const id = state.pendingInstanceId;
+	const mode = state.keyDialogMode;
+	const pendingUid = state.pendingTabUid;
+	const pendingInstanceId = state.pendingInstanceId;
 	const keyId = state.selectedKeyId ?? null;
 	if (keyId == null) return;
 
-	if (state.keyDialogMode === 'preconnect') {
+	if (mode === 'preconnect') {
 		state.keyDialogVisible = false;
 		state.keyDialogMode = null;
+		state.pendingTabUid = null;
 		state.pendingInstanceId = null;
-		const instance = findInstance(state.groupTree, id);
+		const instance = findInstance(state.groupTree, pendingInstanceId);
 		if (!instance) {
 			ElMessage.warning('未找到该主机，请刷新分组列表');
 			return;
 		}
-		const existing = getTab(id);
-		if (existing) {
-			// 已打开该主机：切换过去并用新凭证重连
-			switchTab(id);
-			existing.keyId = keyId;
-		} else {
-			state.tabs.push({ instance, keyId, status: '连接中...', statusType: 'info', connecting: true });
-			state.activeInstanceId = id;
-		}
-		nextTick(() => openConnection(instance, keyId));
+		// 双击选凭证：无论该主机是否已有连接，都新建标签页与独立的 SSH 会话
+		const uid = createTab(instance, keyId, '连接中...', 'info', true);
+		nextTick(() => openConnection(uid, instance, keyId));
 		return;
 	}
 
-	const sess = sessions.get(id);
+	if (pendingUid == null) return;
+	const sess = sessions.get(pendingUid);
 	if (!sess || !sess.socket) return;
 	state.keyDialogVisible = false;
 	state.keyDialogMode = null;
-	state.pendingInstanceId = null;
-	const tab = getTab(id);
+	state.pendingTabUid = null;
+	const tab = getTab(pendingUid);
 	if (tab) {
 		tab.keyId = keyId;
 		tab.connecting = true;
 		tab.status = '连接中...';
 		tab.statusType = 'info';
 	}
-	sendConnect(id, keyId);
+	sendConnect(pendingUid, keyId);
 };
 
 // 取消凭证选择：socket 模式需关闭 socket 并移除标签；preconnect 模式尚未创建任何资源，仅关弹框
 const onCancelKey = () => {
-	const id = state.pendingInstanceId;
+	const uid = state.pendingTabUid;
 	const mode = state.keyDialogMode;
 	state.keyDialogVisible = false;
 	state.keyDialogMode = null;
+	state.pendingTabUid = null;
 	state.pendingInstanceId = null;
-	if (id == null || mode !== 'socket') return;
-	const sess = sessions.get(id);
+	if (uid == null || mode !== 'socket') return;
+	const sess = sessions.get(uid);
 	if (sess && sess.socket) {
 		try {
 			sess.socket.send(JSON.stringify({ type: 'close' }));
@@ -553,17 +587,17 @@ const onCancelKey = () => {
 		sess.socket.close();
 		sess.socket = null;
 	}
-	closeTab(id);
+	closeTab(uid);
 };
 
-// 切换凭证（已连接主机存在多个凭证时重新连接）
+// 切换凭证（当前会话存在多个凭证时重新连接）
 const onSwitchKey = () => {
 	const tab = activeTab.value;
 	if (!tab || tab.keyId == null) return;
-	openConnection(tab.instance, tab.keyId);
+	openConnection(tab.uid, tab.instance, tab.keyId);
 };
 
-// 重新连接当前主机
+// 重新连接当前会话
 const onReconnect = () => {
 	const tab = activeTab.value;
 	if (!tab) return;
@@ -573,14 +607,14 @@ const onReconnect = () => {
 		return;
 	}
 	tab.keyId = keyId;
-	openConnection(tab.instance, keyId);
+	openConnection(tab.uid, tab.instance, keyId);
 };
 
 // 断开当前连接
 const onDisconnect = () => {
-	const id = state.activeInstanceId;
-	if (id == null) return;
-	const sess = sessions.get(id);
+	const uid = state.activeTabUid;
+	if (uid == null) return;
+	const sess = sessions.get(uid);
 	if (sess && sess.socket) {
 		try {
 			sess.socket.send(JSON.stringify({ type: 'close' }));
@@ -590,7 +624,7 @@ const onDisconnect = () => {
 		sess.socket.close();
 		sess.socket = null;
 	}
-	const tab = getTab(id);
+	const tab = getTab(uid);
 	if (tab) {
 		tab.status = '已断开';
 		tab.statusType = 'info';
@@ -600,7 +634,7 @@ const onDisconnect = () => {
 // SFTP 面板展开/收起时，终端需要重新自适应宽度
 const onSftpToggle = () => {
 	setTimeout(() => {
-		if (state.activeInstanceId != null) fitTerminal(state.activeInstanceId);
+		if (state.activeTabUid != null) fitTerminal(state.activeTabUid);
 	}, 350);
 };
 
@@ -613,22 +647,22 @@ const getWebSocketUrl = (instanceId: number, cols: number, rows: number) => {
 	return `${protocol}//${host}/api/instance/terminal?instanceId=${instanceId}&token=${encodeURIComponent(token)}&cols=${cols}&rows=${rows}`;
 };
 
-// 建立/重建某主机的 SSH 连接
-// presetKeyId：若传入，则连接建立（或收到凭证列表）后直接以该凭证连接（用于重连/切换凭证）；
+// 建立/重建某个标签页的 SSH 连接（uid 唯一标识一次连接，instance.id 只用于 WebSocket URL）
+// presetKeyId：若传入，则连接建立（或收到凭证列表）后直接以该凭证连接（用于重连/切换凭证/双击新建）；
 // 若不传，则由服务端返回的凭证列表决定是否弹出选择框
-const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
-	const id = instance.id;
+const openConnection = async (uid: number, instance: SshInstance, presetKeyId?: number) => {
 	// 防止路由 query 等其它入口触发连接时，残留的单击定时器或凭证弹框继续生效
 	if (clickTimer) {
 		clearTimeout(clickTimer);
 		clickTimer = null;
 	}
-	if (state.keyDialogMode === 'preconnect' && state.pendingInstanceId === id) {
+	if (state.keyDialogMode === 'preconnect' && state.pendingTabUid === uid) {
 		state.keyDialogVisible = false;
 		state.keyDialogMode = null;
+		state.pendingTabUid = null;
 		state.pendingInstanceId = null;
 	}
-	let sess = sessions.get(id);
+	let sess = sessions.get(uid);
 	if (!sess) {
 		const terminal = new Terminal({
 			cursorBlink: true,
@@ -641,7 +675,7 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 		const fitAddon = new FitAddon();
 		terminal.loadAddon(fitAddon);
 		sess = { terminal, fitAddon, socket: null, opened: false, presetKeyId };
-		sessions.set(id, sess);
+		sessions.set(uid, sess);
 	} else {
 		if (sess.socket) {
 			try {
@@ -661,18 +695,18 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 	}
 
 	await nextTick();
-	const container = document.getElementById(`terminal-${id}`);
+	const container = document.getElementById(getTerminalContainerId(uid));
 	if (container && !sess.opened) {
 		sess.terminal.open(container);
 		sess.opened = true;
 		// 容器刚挂载，做几次自适应以确保尺寸正确（避免终端空白）
-		nextTick(() => safeFit(id));
-		requestAnimationFrame(() => safeFit(id));
-		setTimeout(() => safeFit(id), 60);
+		nextTick(() => safeFit(uid));
+		requestAnimationFrame(() => safeFit(uid));
+		setTimeout(() => safeFit(uid), 60);
 		// 监听容器尺寸变化：当凭证弹窗关闭、SFTP 面板展开/收起、切换标签页等
 		// 导致容器尺寸变化（或从无尺寸变为有尺寸）时，自动重新自适应，避免终端空白/不可见
 		try {
-			const ro = new ResizeObserver(() => safeFit(id));
+			const ro = new ResizeObserver(() => safeFit(uid));
 			ro.observe(container);
 			sess.ro = ro;
 		} catch (e) {
@@ -680,11 +714,11 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 		}
 	} else if (container && sess.opened) {
 		// 已打开过（例如重连），容器可能刚切换为可见，立即自适应一次
-		safeFit(id);
+		safeFit(uid);
 	}
 	sess.terminal.writeln(`正在连接 ${instance.name}(${instance.ip}) ...`);
 
-	const tab = getTab(id);
+	const tab = getTab(uid);
 	if (tab) {
 		tab.keyId = presetKeyId ?? tab.keyId;
 		// 仅重连/切换凭证（已预选 keyId）时立即进入“连接中”；
@@ -696,11 +730,11 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 		}
 	}
 
-	const socket = new WebSocket(getWebSocketUrl(id, sess.terminal.cols || 100, sess.terminal.rows || 30));
+	const socket = new WebSocket(getWebSocketUrl(instance.id, sess.terminal.cols || 100, sess.terminal.rows || 30));
 	sess.socket = socket;
 
 	socket.onopen = () => {
-		if (id === state.activeInstanceId) safeFit(id);
+		if (uid === state.activeTabUid) safeFit(uid);
 	};
 
 	socket.onmessage = (event: MessageEvent) => {
@@ -711,11 +745,12 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 					const keys: SshKey[] = (msg.payload && msg.payload.keys) || [];
 					state.keyOptions = keys;
 					if (sess!.presetKeyId) {
-						// 重连/切换凭证：直接连接
-						sendConnect(id, sess!.presetKeyId);
+						// 重连/切换凭证/双击新建：直接连接
+						sendConnect(uid, sess!.presetKeyId);
 					} else {
 						// 多个凭证：弹出选择框（socket 模式，确认时走 sendConnect）
-						state.pendingInstanceId = id;
+						state.pendingTabUid = uid;
+						state.pendingInstanceId = null;
 						state.selectedKeyId = keys[0]?.id ?? null;
 						state.keyDialogMode = 'socket';
 						state.keyDialogVisible = true;
@@ -723,14 +758,14 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 					break;
 				}
 				case 'success': {
-					const t = getTab(id);
+					const t = getTab(uid);
 					if (t) {
 						t.connecting = false;
 						t.status = '已连接';
 						t.statusType = 'success';
 					}
 					state.keyDialogVisible = false;
-					if (id === state.activeInstanceId) safeFit(id);
+					if (uid === state.activeTabUid) safeFit(uid);
 					break;
 				}
 				case 'data':
@@ -738,7 +773,7 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 					sess!.terminal.write(msg.data);
 					break;
 				case 'terminated': {
-					const t = getTab(id);
+					const t = getTab(uid);
 					if (t) {
 						t.connecting = false;
 						t.status = '会话已终止';
@@ -748,7 +783,7 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 					break;
 				}
 				case 'error': {
-					const t = getTab(id);
+					const t = getTab(uid);
 					if (t) {
 						t.connecting = false;
 						t.status = '连接失败';
@@ -765,7 +800,7 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 	};
 
 	socket.onerror = () => {
-		const t = getTab(id);
+		const t = getTab(uid);
 		if (t) {
 			t.connecting = false;
 			t.status = '连接异常';
@@ -774,7 +809,7 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 	};
 
 	socket.onclose = () => {
-		const t = getTab(id);
+		const t = getTab(uid);
 		if (t) t.connecting = false;
 	};
 
@@ -786,8 +821,8 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 };
 
 // 发送连接消息（携带选择的凭证ID）
-const sendConnect = (id: number, keyId: number) => {
-	const sess = sessions.get(id);
+const sendConnect = (uid: number, keyId: number) => {
+	const sess = sessions.get(uid);
 	if (sess && sess.socket && sess.socket.readyState === WebSocket.OPEN && keyId) {
 		sess.socket.send(
 			JSON.stringify({
@@ -801,9 +836,9 @@ const sendConnect = (id: number, keyId: number) => {
 };
 
 // 终端自适应尺寸并同步给服务端
-const fitTerminal = (id: number) => {
-	if (id !== state.activeInstanceId) return; // 仅对当前可见终端做自适应
-	const sess = sessions.get(id);
+const fitTerminal = (uid: number) => {
+	if (uid !== state.activeTabUid) return; // 仅对当前可见终端做自适应
+	const sess = sessions.get(uid);
 	if (!sess || !sess.opened) return;
 	sess.fitAddon.fit();
 	if (sess.socket && sess.socket.readyState === WebSocket.OPEN) {
@@ -812,9 +847,9 @@ const fitTerminal = (id: number) => {
 };
 
 // 带异常保护的终端自适应（容器尺寸异常时静默忽略）
-const safeFit = (id: number) => {
+const safeFit = (uid: number) => {
 	try {
-		fitTerminal(id);
+		fitTerminal(uid);
 	} catch (e) {
 		// 忽略尺寸异常
 	}
@@ -833,9 +868,9 @@ const applyFontSetting = () => {
 			// 忽略单个会话的设置异常
 		}
 	});
-	const id = state.activeInstanceId;
-	if (id != null) {
-		nextTick(() => safeFit(id));
+	const uid = state.activeTabUid;
+	if (uid != null) {
+		nextTick(() => safeFit(uid));
 	}
 };
 
@@ -848,7 +883,7 @@ const resetFontSetting = () => {
 
 // 窗口大小变化时同步当前终端尺寸
 const onWindowResize = () => {
-	if (state.activeInstanceId != null) fitTerminal(state.activeInstanceId);
+	if (state.activeTabUid != null) fitTerminal(state.activeTabUid);
 };
 window.addEventListener('resize', onWindowResize);
 
