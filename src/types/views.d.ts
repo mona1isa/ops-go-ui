@@ -534,6 +534,42 @@ declare interface MonitorRuleState {
 	tableData: MonitorRuleTableType;
 }
 
+declare type RowMonitorGroupRuleType = {
+	id: number;
+	name: string;
+	logic: string;
+	ruleIds: string;
+	severity: number;
+	forSec: number;
+	cooldownSec: number;
+	silenceUntil: number;
+	muted: string;
+	channelIds: string;
+	enabled: string;
+	createBy: string;
+	updateBy: string;
+	remark: string;
+	createdAt: string;
+	updatedAt: string;
+};
+
+declare interface MonitorGroupRuleTableType extends TableType {
+	data: RowMonitorGroupRuleType[];
+}
+
+declare interface MonitorGroupRuleState {
+	tableData: MonitorGroupRuleTableType;
+}
+
+declare type MonitorGroupRuleTestResultType = {
+	logic: string;
+	matched: number;
+	hit: number;
+	hitInstances: string[];
+	childNames: string[];
+	message: string;
+};
+
 declare type RowMonitorNotifyLogType = {
 	id: number;
 	eventId: number;

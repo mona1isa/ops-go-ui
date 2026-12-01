@@ -16,6 +16,12 @@
                     <el-option label="告警中" :value="2" />
                     <el-option label="已恢复" :value="3" />
                 </el-select>
+                <el-select v-model="state.tableData.param.source" size="default" placeholder="告警来源" style="max-width: 130px; margin-left: 10px;" clearable>
+                    <el-option label="指标告警" value="monitor" />
+                    <el-option label="组合告警" value="group" />
+                    <el-option label="日志告警" value="log" />
+                    <el-option label="证书告警" value="cert" />
+                </el-select>
                 <el-input v-model="state.tableData.param.instanceIp" size="default" placeholder="主机IP" style="max-width: 150px; margin-left: 10px" clearable></el-input>
                 <el-date-picker
                     v-model="timeRange"
@@ -210,6 +216,7 @@ const resetTableData = () => {
     state.tableData.param.ruleId = undefined;
     state.tableData.param.severity = undefined;
     state.tableData.param.status = undefined;
+    state.tableData.param.source = '';
     state.tableData.param.instanceIp = '';
     timeRange.value = null;
     state.tableData.param.pageNum = 1;

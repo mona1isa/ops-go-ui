@@ -111,6 +111,57 @@ export function useMonitorApi() {
             });
         },
 
+        // 组合告警规则
+        getGroupRulePage: (data: object) => {
+            return request({
+                url: '/api/monitor/group-rule/page',
+                method: 'post',
+                data,
+            });
+        },
+        addGroupRule: (data: object) => {
+            return request({
+                url: '/api/monitor/group-rule/add',
+                method: 'post',
+                data,
+            });
+        },
+        updateGroupRule: (data: object) => {
+            return request({
+                url: '/api/monitor/group-rule/edit',
+                method: 'post',
+                data,
+            });
+        },
+        deleteGroupRule: (data: object) => {
+            return request({
+                url: '/api/monitor/group-rule/delete',
+                method: 'post',
+                data,
+            });
+        },
+        toggleGroupRule: (data: object) => {
+            return request({
+                url: '/api/monitor/group-rule/toggle',
+                method: 'post',
+                data,
+            });
+        },
+        silenceGroupRule: (data: object) => {
+            return request({
+                url: '/api/monitor/group-rule/silence',
+                method: 'post',
+                data,
+            });
+        },
+        testGroupRule: (data: object) => {
+            return request({
+                url: '/api/monitor/group-rule/test',
+                method: 'post',
+                data,
+            });
+        },
+
         // 告警事件
         getEventPage: (data: object) => {
             return request({
