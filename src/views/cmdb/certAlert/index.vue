@@ -230,10 +230,95 @@
                             :total="state.eventData.total"
                         />
                     </el-tab-pane>
+
+                    <!-- 证书签发 -->
+                    <el-tab-pane label="证书签发" name="issue">
+                        <div class="app-search mb15">
+                            <el-input v-model="issueForm.domains" placeholder="域名，多个用逗号分隔" style="max-width: 320px" />
+                            <el-select v-model="issueForm.provider" placeholder="DNS 服务商" style="max-width: 150px; margin-left: 10px">
+                                <el-option label="Cloudflare" value="cloudflare" />
+                                <el-option label="阿里云 DNS" value="aliyun" />
+                            </el-select>
+                            <el-input v-model="issueForm.email" placeholder="ACME 邮箱（可选）" style="max-width: 200px; margin-left: 10px" />
+                            <el-button size="default" plain type="primary" class="ml10" v-auths="['cmdb:cert:issue:create']" :loading="issueLoading" @click="onIssue">申请签发</el-button>
+                            <span class="sub-tip ml10">凭证从服务端环境变量读取，不入库；签发成功后证书以 0600 落盘</span>
+                        </div>
+                        <el-table :data="state.issueData" v-loading="state.issueLoading" style="width: 100%" size="small">
+                            <el-table-column prop="id" label="ID" width="60" />
+                            <el-table-column prop="domains" label="域名" min-width="220" show-overflow-tooltip />
+                            <el-table-column prop="provider" label="DNS" width="110" />
+                            <el-table-column prop="status" label="状态" width="100">
+                                <template #default="scope">
+                                    <el-tag :type="issueStatusTag(scope.row.status)" size="small">{{ issueStatusName(scope.row.status) }}</el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column label="到期时间" width="160">
+                                <template #default="scope">{{ scope.row.expiredAt ? dayjs(scope.row.expiredAt * 1000).format('YYYY-MM-DD') : '—' }}</template>
+                            </el-table-column>
+                            <el-table-column prop="error" label="错误信息" min-width="180" show-overflow-tooltip />
+                            <el-table-column label="操作" width="120" fixed="right">
+                                <template #default="scope">
+                                    <el-button size="small" text type="warning" v-auths="['cmdb:cert:issue:renew']" :disabled="scope.row.status !== 'success'" @click="onRenew(scope.row)">续期</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-tab-pane>
+
+                    <!-- 部署记录 -->
+                    <el-tab-pane label="部署记录" name="deploy">
+                        <div class="app-search mb15">
+                            <el-button size="default" plain type="success" v-auths="['cmdb:cert:deploy:preview']" @click="deployDialog.visible = true">新建部署预览</el-button>
+                            <span class="sub-tip ml10">上传前可核对命令，确认后才执行；私钥内容不会出现在任何接口响应中</span>
+                        </div>
+                        <el-table :data="state.deployData" v-loading="state.deployLoading" style="width: 100%" size="small">
+                            <el-table-column prop="id" label="ID" width="60" />
+                            <el-table-column prop="assetId" label="资产ID" width="80" />
+                            <el-table-column prop="remoteCertPath" label="远端证书路径" min-width="200" show-overflow-tooltip />
+                            <el-table-column prop="remoteKeyPath" label="远端私钥路径" min-width="200" show-overflow-tooltip />
+                            <el-table-column prop="reloadCommand" label="重载命令" width="160" show-overflow-tooltip />
+                            <el-table-column prop="status" label="状态" width="100">
+                                <template #default="scope">
+                                    <el-tag :type="deployStatusTag(scope.row.status)" size="small">{{ deployStatusName(scope.row.status) }}</el-tag>
+                                </template>
+                            </el-table-column>
+                            <el-table-column prop="error" label="错误信息" min-width="160" show-overflow-tooltip />
+                            <el-table-column label="操作" width="100" fixed="right">
+                                <template #default="scope">
+                                    <el-button size="small" text type="primary" v-auths="['cmdb:cert:deploy:detail']" @click="onDeployDetail(scope.row)">查看命令</el-button>
+                                </template>
+                            </el-table-column>
+                        </el-table>
+                    </el-tab-pane>
                 </el-tabs>
             </el-card>
 
             <AlertDialog ref="alertDialogRef" @refresh="getRuleData" />
+
+            <!-- 部署预览 / 确认 -->
+            <el-dialog v-model="deployDialog.visible" title="证书部署预览" width="720px">
+                <el-form label-width="110px">
+                    <el-form-item label="资产ID"><el-input-number v-model="deployDialog.form.assetId" :min="1" controls-position="right" /></el-form-item>
+                    <el-form-item label="目标主机ID"><el-input-number v-model="deployDialog.form.instanceId" :min="1" controls-position="right" /></el-form-item>
+                    <el-form-item label="本地证书路径"><el-input v-model="deployDialog.form.certPath" placeholder="如 certs/issue-1/cert.pem" /></el-form-item>
+                    <el-form-item label="本地私钥路径"><el-input v-model="deployDialog.form.keyPath" placeholder="如 certs/issue-1/key.pem" /></el-form-item>
+                    <el-form-item label="远端证书路径"><el-input v-model="deployDialog.form.remoteCertPath" placeholder="如 /etc/nginx/ssl/cert.pem" /></el-form-item>
+                    <el-form-item label="远端私钥路径"><el-input v-model="deployDialog.form.remoteKeyPath" placeholder="如 /etc/nginx/ssl/key.pem" /></el-form-item>
+                    <el-form-item label="重载命令">
+                        <el-input v-model="deployDialog.form.reloadCommand" placeholder="如 nginx -s reload（留空则不重载）" />
+                        <div class="form-tip">仅允许白名单命令：nginx -s reload、systemctl reload/restart 服务、apache2ctl graceful 等</div>
+                    </el-form-item>
+                </el-form>
+                <div v-if="deployDialog.commands.length" class="preview-box">
+                    <div class="form-tip mb5">将执行以下命令（请核对）：</div>
+                    <pre>{{ deployDialog.commands.join('\n') }}</pre>
+                    <el-checkbox v-model="deployDialog.confirmed" class="mt10">我已核对命令，确认执行上传与重载</el-checkbox>
+                </div>
+                <template #footer>
+                    <el-button @click="deployDialog.visible = false">取消</el-button>
+                    <el-button v-if="!deployDialog.commands.length" type="primary" @click="onPreviewDeploy">生成预览</el-button>
+                    <el-button v-else type="danger" :disabled="!deployDialog.confirmed" @click="onConfirmDeploy">确认执行</el-button>
+                </template>
+            </el-dialog>
 
             <!-- 静默设置 -->
             <el-dialog v-model="silenceDialog.visible" title="静默告警规则" width="420px">
@@ -257,7 +342,7 @@
 import { defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue';
 import { dayjs, ElMessage, ElMessageBox } from 'element-plus';
 import { useCmdbApi } from '/@/api/cmdb';
-import { RowCmdbCertExpiringType, RowMonitorEventType } from '/@/types/views';
+import { RowCmdbCertExpiringType, RowMonitorEventType, RowCertIssueTaskType, RowCertDeployTaskType } from '/@/types/views';
 import { cmdbModelTypes } from '/@/views/cmdb/asset/schema';
 
 const AlertDialog = defineAsyncComponent(() => import('/@/views/cmdb/certAlert/dialog.vue'));
@@ -292,6 +377,10 @@ const state = reactive({
     overviewData: { data: [] as RowCmdbCertExpiringType[], loading: false },
     ruleData: { data: [] as any[], total: 0, loading: false, param: { pageNum: 1, pageSize: 10 } },
     eventData: { data: [] as RowMonitorEventType[], total: 0, loading: false },
+    issueData: [] as RowCertIssueTaskType[],
+    issueLoading: false,
+    deployData: [] as RowCertDeployTaskType[],
+    deployLoading: false,
 });
 
 const silenceDialog = reactive({ visible: false, id: 0, name: '', minute: 1440 });
@@ -400,9 +489,99 @@ const getEventData = () => {
     loadEvents();
 };
 
+// === 证书签发与部署 ===
+const issueForm = reactive({ domains: '', provider: 'cloudflare', email: '' });
+const issueLoading = ref(false);
+
+const issueStatusName = (status: string) => ({ pending: '待签发', issuing: '签发中', success: '已签发', failed: '失败' }[status] || status);
+const issueStatusTag = (status: string) => ({ success: 'success', failed: 'danger', issuing: 'warning' }[status] || 'info');
+const deployStatusName = (status: string) => ({ preview: '待确认', confirmed: '执行中', success: '成功', failed: '失败' }[status] || status);
+const deployStatusTag = (status: string) => ({ preview: 'warning', success: 'success', failed: 'danger' }[status] || 'info');
+
+const loadIssues = async () => {
+    state.issueLoading = true;
+    try {
+        const res = await cmdbApi.getCertIssuePage({ pageNum: 1, pageSize: 100 });
+        if (res && res.code == 200) state.issueData = res.data || [];
+    } finally { state.issueLoading = false; }
+};
+
+const onIssue = async () => {
+    if (!issueForm.domains.trim()) {
+        ElMessage.warning('请填写域名');
+        return;
+    }
+    issueLoading.value = true;
+    try {
+        const res = await cmdbApi.createCertIssue({ ...issueForm });
+        if (res && res.code == 200) {
+            ElMessage.success('签发任务已创建，后台执行中');
+            loadIssues();
+        }
+    } finally { issueLoading.value = false; }
+};
+
+const onRenew = async (row: RowCertIssueTaskType) => {
+    const res = await cmdbApi.renewCertIssue({ id: row.id });
+    if (res && res.code == 200) {
+        ElMessage.success('续期任务已触发');
+        loadIssues();
+    }
+};
+
+const loadDeploys = async () => {
+    state.deployLoading = true;
+    try {
+        const res = await cmdbApi.getCertDeployPage({ pageNum: 1, pageSize: 100 });
+        if (res && res.code == 200) state.deployData = res.data || [];
+    } finally { state.deployLoading = false; }
+};
+
+const deployDialog = reactive({
+    visible: false,
+    confirmed: false,
+    commands: [] as string[],
+    taskId: 0,
+    form: { assetId: 0, instanceId: 0, certPath: '', keyPath: '', remoteCertPath: '', remoteKeyPath: '', reloadCommand: '' },
+});
+
+const onPreviewDeploy = async () => {
+    const res = await cmdbApi.previewCertDeploy({ ...deployDialog.form });
+    if (res && res.code == 200) {
+        const detail = await cmdbApi.getCertDeployDetail({ id: res.data?.taskId });
+        if (detail && detail.code == 200) {
+            deployDialog.commands = JSON.parse(detail.data?.previewCommands || '[]');
+            deployDialog.taskId = res.data?.taskId || 0;
+        }
+    }
+};
+
+const onConfirmDeploy = async () => {
+    const res = await cmdbApi.confirmCertDeploy({ id: deployDialog.taskId });
+    if (res && res.code == 200) {
+        ElMessage.success('部署完成');
+        deployDialog.visible = false;
+        deployDialog.commands = [];
+        deployDialog.confirmed = false;
+        loadDeploys();
+    }
+};
+
+const onDeployDetail = async (row: RowCertDeployTaskType) => {
+    const res = await cmdbApi.getCertDeployDetail({ id: row.id });
+    if (res && res.code == 200) {
+        deployDialog.commands = JSON.parse(res.data?.previewCommands || '[]');
+        deployDialog.taskId = row.id;
+        deployDialog.confirmed = false;
+        deployDialog.visible = true;
+    }
+};
+
 watch(activeTab, (tab) => {
     if (tab === 'event' && state.eventData.data.length === 0) loadEvents();
     if (tab === 'rule' && state.ruleData.data.length === 0) getRuleData();
+    if (tab === 'issue' && state.issueData.length === 0) loadIssues();
+    if (tab === 'deploy' && state.deployData.length === 0) loadDeploys();
 });
 
 onMounted(() => {

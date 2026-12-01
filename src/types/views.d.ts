@@ -888,6 +888,37 @@ declare type RowCmdbCertRuleType = {
 	updatedAt: string;
 };
 
+declare type RowCertIssueTaskType = {
+	id: number;
+	domains: string;
+	provider: string;
+	email: string;
+	status: string;
+	certPath: string;
+	keyPath: string;
+	notBefore: number;
+	expiredAt: number;
+	error: string;
+	assetId: number;
+	createdAt: string;
+};
+
+declare type RowCertDeployTaskType = {
+	id: number;
+	assetId: number;
+	targetInstanceId: number;
+	certPath: string;
+	keyPath: string;
+	remoteCertPath: string;
+	remoteKeyPath: string;
+	reloadCommand: string;
+	previewCommands: string;
+	status: string;
+	operator: string;
+	error: string;
+	createdAt: string;
+};
+
 declare type RowCmdbDiscoveryTaskType = {
 	id: number;
 	source: string;

@@ -255,5 +255,31 @@ export function useCmdbApi() {
         deleteDiscovery: (data: object) => {
             return request({ url: '/api/cmdb/discovery/delete', method: 'post', data });
         },
+
+        // 证书生命周期
+        createCertIssue: (data: object) => {
+            return request({ url: '/api/cmdb/cert/issue/create', method: 'post', data });
+        },
+        getCertIssuePage: (data: object) => {
+            return request({ url: '/api/cmdb/cert/issue/page', method: 'post', data });
+        },
+        getCertIssueDetail: (data: object) => {
+            return request({ url: '/api/cmdb/cert/issue/detail', method: 'post', data });
+        },
+        renewCertIssue: (data: object) => {
+            return request({ url: '/api/cmdb/cert/issue/renew', method: 'post', data });
+        },
+        previewCertDeploy: (data: object) => {
+            return request({ url: '/api/cmdb/cert/deploy/preview', method: 'post', data });
+        },
+        confirmCertDeploy: (data: object) => {
+            return request({ url: '/api/cmdb/cert/deploy/confirm', method: 'post', data });
+        },
+        getCertDeployPage: (data: object) => {
+            return request({ url: '/api/cmdb/cert/deploy/page', method: 'post', data });
+        },
+        getCertDeployDetail: (data: object) => {
+            return request({ url: '/api/cmdb/cert/deploy/detail', method: 'post', data });
+        },
     };
 }

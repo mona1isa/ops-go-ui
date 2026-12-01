@@ -19,7 +19,11 @@
                     <el-col :xs="24" :sm="12" :md="12" :lg="12" :xl="12" class="mb20">
                         <el-form-item label="预警天数" prop="warningDays">
                             <el-input-number v-model="state.ruleForm.warningDays" :min="1" :max="3650" controls-position="right" class="w100" />
-                            <div class="form-tip">到期前 N 天开始告警</div>
+                            <div class="form-tip">
+                                到期前 N 天开始告警；
+                                <el-button link type="primary" size="small" @click="state.ruleForm.warningDays = 7">设为 7 天（临期提醒）</el-button>
+                                <br />建议不要同时配置 30 天与 7 天两条规则，避免重复通知。
+                            </div>
                         </el-form-item>
                     </el-col>
                     <el-col :xs="24" :sm="8" :md="8" :lg="8" :xl="8" class="mb20">
