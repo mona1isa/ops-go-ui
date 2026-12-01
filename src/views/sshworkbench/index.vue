@@ -21,10 +21,10 @@
 					@node-click="onNodeClick"
 				>
 					<template #default="{ data }">
-						<span class="wb-tree-node">
+						<span class="wb-tree-node" @dblclick.stop="onNodeDblClick(data)">
 							<template v-if="data.nodeType === 'host'">
 								<el-icon class="wb-host-icon"><ele-Monitor /></el-icon>
-								<span class="wb-tree-name" :title="`${data.name} (${data.ip})`">{{ data.name }}</span>
+								<span class="wb-tree-name" :title="`${data.name} (${data.ip})，双击选择登录凭证连接`">{{ data.name }}</span>
 								<el-tag size="small" :type="data.onlineStatus === '1' ? 'success' : 'info'" class="wb-tree-tag">
 									{{ data.onlineStatus === '1' ? '在线' : '离线' }}
 								</el-tag>
@@ -137,8 +137,15 @@
 			@toggle="onSftpToggle"
 		/>
 
-		<!-- 凭证选择框：服务端返回多个凭证时让用户选择 -->
-		<el-dialog v-model="state.keyDialogVisible" title="选择登录凭证" width="560px" :close-on-click-modal="false" append-to-body>
+		<!-- 凭证选择框：服务端返回多个凭证，或双击主机后在连接前选择 -->
+		<el-dialog
+			v-model="state.keyDialogVisible"
+			:title="state.keyDialogMode === 'preconnect' ? '选择登录凭证并连接' : '选择登录凭证'"
+			width="560px"
+			:close-on-click-modal="false"
+			append-to-body
+		>
+			<div v-if="state.keyDialogMode === 'preconnect'" class="wb-key-hint">双击主机：请选择用于建立 SSH 连接的登录凭证</div>
 			<div class="wb-key-list">
 				<div
 					v-for="key in state.keyOptions"
@@ -263,6 +270,10 @@ const treeRef = ref();
 // 终端会话：每个主机一个，独立于响应式 state
 const sessions = new Map<number, TermSession>();
 
+// el-tree 双击前会先触发两次 node-click，用短延时区分单击连接与双击选凭证
+const CLICK_DELAY_MS = 250;
+let clickTimer: ReturnType<typeof setTimeout> | null = null;
+
 const state = reactive({
 	groupTree: [] as SshGroup[],
 	displayTree: [] as any[],
@@ -271,8 +282,10 @@ const state = reactive({
 	activeInstanceId: null as number | null,
 	selectedKeyId: null as number | null,
 	pendingInstanceId: null as number | null,
-	keyOptions: [] as SshKey[], // 服务端返回的可选登录凭证
+	keyOptions: [] as SshKey[], // 可选登录凭证（socket 模式来自服务端，preconnect 模式来自分组树）
 	keyDialogVisible: false,
+	// socket：WebSocket 已建立、由服务端 credentials 触发；preconnect：双击后连接前选择
+	keyDialogMode: null as 'socket' | 'preconnect' | null,
 	// 终端字体设置（持久化到 localStorage）
 	terminalFontFamily: DEFAULT_FONT.fontFamily,
 	terminalFontSize: DEFAULT_FONT.fontSize,
@@ -332,11 +345,56 @@ const loadGroupTree = async () => {
 	}
 };
 
-// 点击树节点：主机节点打开连接，分组节点由 el-tree 展开/折叠
+// 点击树节点：主机节点延时打开连接（给双击留出判定窗口），分组节点由 el-tree 展开/折叠
 const onNodeClick = (data: any) => {
-	if (data.nodeType === 'host') {
-		openHost(data.raw);
+	if (data.nodeType !== 'host') return;
+	if (clickTimer) clearTimeout(clickTimer);
+	const instance = data.raw as SshInstance;
+	clickTimer = setTimeout(() => {
+		clickTimer = null;
+		openHost(instance);
+	}, CLICK_DELAY_MS);
+};
+
+// 双击主机节点：在建立任何连接之前先弹出凭证选择框（单凭证主机同样需要明确选择）
+const onNodeDblClick = (data: any) => {
+	if (data.nodeType !== 'host') return;
+	// el-tree 双击前会先触发两次 node-click，必须清掉待执行的单击连接
+	if (clickTimer) {
+		clearTimeout(clickTimer);
+		clickTimer = null;
 	}
+	openHostWithKeyPicker(data.raw as SshInstance);
+};
+
+// 双击主机：直接复用分组树中该主机的可用凭证填充选择框，不创建标签页与 socket
+const openHostWithKeyPicker = (instance: SshInstance) => {
+	if (instance.keys.length === 0) {
+		// 与单击连接的零凭证分支保持一致：给出警告标签，不弹框
+		let tab = getTab(instance.id);
+		if (!tab) {
+			state.tabs.push({ instance, keyId: null, status: '', statusType: 'info', connecting: false });
+			state.activeInstanceId = instance.id;
+			tab = getTab(instance.id);
+		} else {
+			switchTab(instance.id);
+		}
+		if (tab) {
+			tab.status = '该主机没有可用的登录凭证';
+			tab.statusType = 'warning';
+		}
+		return;
+	}
+	// 已打开该主机时预选当前凭证，方便直接换成另一个凭证重连
+	const currentKeyId = getTab(instance.id)?.keyId;
+	state.keyOptions = instance.keys;
+	state.pendingInstanceId = instance.id;
+	state.selectedKeyId =
+		currentKeyId != null && instance.keys.some((key) => key.id === currentKeyId)
+			? currentKeyId
+			: (instance.keys[0]?.id ?? null);
+	state.keyDialogMode = 'preconnect';
+	state.keyDialogVisible = true;
 };
 
 // 从分组树中查找主机所在的「分组路径」（从根到包含该主机的分组）
@@ -428,18 +486,45 @@ const closeTab = (id: number) => {
 	}
 	if (state.pendingInstanceId === id) {
 		state.pendingInstanceId = null;
+		state.keyDialogMode = null;
 		state.keyDialogVisible = false;
 	}
 };
 
-// 确认选择的凭证：通过已建立的 WebSocket 发送 connect 消息
+// 确认选择的凭证：preconnect 模式先建标签页再带凭证连接；socket 模式沿用已建立的 WebSocket
 const onConfirmKey = () => {
 	if (state.pendingInstanceId == null) return;
 	const id = state.pendingInstanceId;
-	const sess = sessions.get(id);
 	const keyId = state.selectedKeyId ?? null;
-	if (!sess || !sess.socket || keyId == null) return;
+	if (keyId == null) return;
+
+	if (state.keyDialogMode === 'preconnect') {
+		state.keyDialogVisible = false;
+		state.keyDialogMode = null;
+		state.pendingInstanceId = null;
+		const instance = findInstance(state.groupTree, id);
+		if (!instance) {
+			ElMessage.warning('未找到该主机，请刷新分组列表');
+			return;
+		}
+		const existing = getTab(id);
+		if (existing) {
+			// 已打开该主机：切换过去并用新凭证重连
+			switchTab(id);
+			existing.keyId = keyId;
+		} else {
+			state.tabs.push({ instance, keyId, status: '连接中...', statusType: 'info', connecting: true });
+			state.activeInstanceId = id;
+		}
+		nextTick(() => openConnection(instance, keyId));
+		return;
+	}
+
+	const sess = sessions.get(id);
+	if (!sess || !sess.socket) return;
 	state.keyDialogVisible = false;
+	state.keyDialogMode = null;
+	state.pendingInstanceId = null;
 	const tab = getTab(id);
 	if (tab) {
 		tab.keyId = keyId;
@@ -450,23 +535,25 @@ const onConfirmKey = () => {
 	sendConnect(id, keyId);
 };
 
-// 取消凭证选择：关闭已建立的 WebSocket 并移除该标签页，便于重新选择主机时再次弹出
+// 取消凭证选择：socket 模式需关闭 socket 并移除标签；preconnect 模式尚未创建任何资源，仅关弹框
 const onCancelKey = () => {
 	const id = state.pendingInstanceId;
+	const mode = state.keyDialogMode;
 	state.keyDialogVisible = false;
-	if (id != null) {
-		const sess = sessions.get(id);
-		if (sess && sess.socket) {
-			try {
-				sess.socket.send(JSON.stringify({ type: 'close' }));
-			} catch (e) {
-				// 忽略
-			}
-			sess.socket.close();
-			sess.socket = null;
+	state.keyDialogMode = null;
+	state.pendingInstanceId = null;
+	if (id == null || mode !== 'socket') return;
+	const sess = sessions.get(id);
+	if (sess && sess.socket) {
+		try {
+			sess.socket.send(JSON.stringify({ type: 'close' }));
+		} catch (e) {
+			// 忽略
 		}
-		closeTab(id);
+		sess.socket.close();
+		sess.socket = null;
 	}
+	closeTab(id);
 };
 
 // 切换凭证（已连接主机存在多个凭证时重新连接）
@@ -531,6 +618,16 @@ const getWebSocketUrl = (instanceId: number, cols: number, rows: number) => {
 // 若不传，则由服务端返回的凭证列表决定是否弹出选择框
 const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 	const id = instance.id;
+	// 防止路由 query 等其它入口触发连接时，残留的单击定时器或凭证弹框继续生效
+	if (clickTimer) {
+		clearTimeout(clickTimer);
+		clickTimer = null;
+	}
+	if (state.keyDialogMode === 'preconnect' && state.pendingInstanceId === id) {
+		state.keyDialogVisible = false;
+		state.keyDialogMode = null;
+		state.pendingInstanceId = null;
+	}
 	let sess = sessions.get(id);
 	if (!sess) {
 		const terminal = new Terminal({
@@ -617,9 +714,10 @@ const openConnection = async (instance: SshInstance, presetKeyId?: number) => {
 						// 重连/切换凭证：直接连接
 						sendConnect(id, sess!.presetKeyId);
 					} else {
-						// 多个凭证：弹出选择框
+						// 多个凭证：弹出选择框（socket 模式，确认时走 sendConnect）
 						state.pendingInstanceId = id;
 						state.selectedKeyId = keys[0]?.id ?? null;
+						state.keyDialogMode = 'socket';
 						state.keyDialogVisible = true;
 					}
 					break;
@@ -783,6 +881,10 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+	if (clickTimer) {
+		clearTimeout(clickTimer);
+		clickTimer = null;
+	}
 	window.removeEventListener('resize', onWindowResize);
 	sessions.forEach((s) => {
 		if (s.socket) {
@@ -1049,6 +1151,11 @@ onBeforeUnmount(() => {
 	text-align: center;
 	font-size: 13px;
 	color: #7a7a7a;
+}
+.wb-key-hint {
+	margin-bottom: 10px;
+	font-size: 12px;
+	color: var(--el-text-color-secondary);
 }
 .wb-key-list {
 	display: flex;
