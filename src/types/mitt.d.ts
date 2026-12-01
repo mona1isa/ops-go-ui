@@ -24,6 +24,7 @@ declare type MittType<T = any> = {
 	onTagsViewRefreshRouterView?: T;
 	onCurrentContextmenuClick?: T;
 	onTerminalTabClose?: T;
+	refreshUserNews?: string;
 };
 
 // mitt 参数类型定义

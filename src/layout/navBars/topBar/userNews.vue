@@ -1,52 +1,83 @@
 <template>
 	<div class="layout-navbars-breadcrumb-user-news">
 		<div class="head-box">
-			<div class="head-box-title">{{ $t('message.user.newTitle') }}</div>
-			<div class="head-box-btn" v-if="state.newsList.length > 0" @click="onAllReadClick">{{ $t('message.user.newBtn') }}</div>
+			<div class="head-box-title">站内告警提醒</div>
+			<div class="head-box-btn" v-if="state.newsList.length > 0" @click="onGoToEventPage">查看全部</div>
 		</div>
 		<div class="content-box">
 			<template v-if="state.newsList.length > 0">
-				<div class="content-box-item" v-for="(v, k) in state.newsList" :key="k">
-					<div>{{ v.label }}</div>
-					<div class="content-box-msg">
-						{{ v.value }}
+				<div class="content-box-item" v-for="v in state.newsList" :key="v.id" @click="onEventClick(v)">
+					<div class="content-box-label">
+						<el-tag :type="severityTag(v.severity)" size="small">{{ severityName(v.severity) }}</el-tag>
+						<span class="content-box-title">{{ v.ruleName }}</span>
+						<el-tag :type="v.status === 2 ? 'danger' : 'warning'" size="small" effect="plain">{{ v.status === 2 ? '告警中' : '待确认' }}</el-tag>
 					</div>
-					<div class="content-box-time">{{ v.time }}</div>
+					<div class="content-box-msg">{{ v.summary }}</div>
+					<div class="content-box-time">{{ formatTime(v.firedAt || v.createdAt) }}</div>
 				</div>
 			</template>
-			<el-empty :description="$t('message.user.newDesc')" v-else></el-empty>
+			<el-empty description="暂无未闭环告警" v-else :image-size="60"></el-empty>
 		</div>
-		<div class="foot-box" @click="onGoToGiteeClick" v-if="state.newsList.length > 0">{{ $t('message.user.newGo') }}</div>
+		<div class="foot-box" @click="onGoToEventPage">前往告警事件中心</div>
 	</div>
 </template>
 
 <script setup lang="ts" name="layoutBreadcrumbUserNews">
-import { reactive } from 'vue';
+import { onMounted, onUnmounted, reactive } from 'vue';
+import { useRouter } from 'vue-router';
+import { useMonitorApi } from '/@/api/monitor';
+import { RowMonitorEventType } from '/@/types/views';
+import { dayjs } from 'element-plus';
+import mittBus from '/@/utils/mitt';
 
-// 定义变量内容
+const router = useRouter();
+const monitorApi = useMonitorApi();
+
 const state = reactive({
-	newsList: [
-		{
-			label: '关于版本发布的通知',
-			value: 'vue-next-admin，基于 vue3 + CompositionAPI + typescript + vite + element plus，正式发布时间：2021年02月28日！',
-			time: '2020-12-08',
-		},
-		{
-			label: '关于学习交流的通知',
-			value: 'QQ群号码 665452019，欢迎小伙伴入群学习交流探讨！',
-			time: '2020-12-08',
-		},
-	],
+	newsList: [] as RowMonitorEventType[],
+	loading: false,
 });
 
-// 全部已读点击
-const onAllReadClick = () => {
-	state.newsList = [];
+const severityName = (severity: number) => ({ 1: '紧急', 2: '警告', 3: '提醒' }[severity] || '未知');
+const severityTag = (severity: number) => ({ 1: 'danger', 2: 'warning', 3: 'info' }[severity] || 'info');
+const formatTime = (value: string | null) => (value ? dayjs(value).format('MM-DD HH:mm') : '—');
+
+// 拉取未闭环（待确认 / 告警中）事件，作为站内告警提醒
+const loadAlerts = async () => {
+	state.loading = true;
+	try {
+		const res = await monitorApi.getEventPage({ pageNum: 1, pageSize: 10, status: 2 });
+		if (res && res.code == 200) {
+			const pending = await monitorApi.getEventPage({ pageNum: 1, pageSize: 10, status: 1 });
+			const list = [...(res.data || []), ...((pending && pending.code == 200 && pending.data) || [])];
+			state.newsList = list.sort((a, b) => {
+				const ta = a.firedAt || a.createdAt || '';
+				const tb = b.firedAt || b.createdAt || '';
+				return tb.localeCompare(ta);
+			}).slice(0, 10);
+		}
+	} finally {
+		state.loading = false;
+	}
 };
-// 前往通知中心点击
-const onGoToGiteeClick = () => {
-	window.open('https://gitee.com/lyt-top/vue-next-admin');
+
+// 点击单条告警，跳转到事件中心并带上 ruleId 便于定位
+const onEventClick = (row: RowMonitorEventType) => {
+	router.push({ path: '/monitor/event', query: { ruleId: String(row.ruleId) } });
 };
+
+// 查看全部
+const onGoToEventPage = () => {
+	router.push('/monitor/event');
+};
+
+onMounted(() => {
+	loadAlerts();
+	mittBus.on('refreshUserNews', loadAlerts);
+});
+onUnmounted(() => {
+	mittBus.off('refreshUserNews', loadAlerts);
+});
 </script>
 
 <style scoped lang="scss">
@@ -71,18 +102,43 @@ const onGoToGiteeClick = () => {
 	}
 	.content-box {
 		font-size: 13px;
+		max-height: 320px;
+		overflow-y: auto;
 		.content-box-item {
-			padding-top: 12px;
+			padding: 10px 0;
+			cursor: pointer;
+			border-bottom: 1px solid var(--el-border-color-lighter);
+			&:hover {
+				background: var(--el-fill-color-light);
+			}
 			&:last-of-type {
-				padding-bottom: 12px;
+				border-bottom: none;
+			}
+			.content-box-label {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+			}
+			.content-box-title {
+				flex: 1;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				font-weight: 500;
 			}
 			.content-box-msg {
 				color: var(--el-text-color-secondary);
 				margin-top: 5px;
 				margin-bottom: 5px;
+				line-height: 18px;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
 			}
 			.content-box-time {
 				color: var(--el-text-color-secondary);
+				font-size: 12px;
 			}
 		}
 	}

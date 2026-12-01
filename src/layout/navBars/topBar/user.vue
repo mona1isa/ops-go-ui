@@ -37,7 +37,7 @@
 			<i class="icon-skin iconfont" :title="$t('message.user.title3')"></i>
 		</div>
 		<div class="layout-navbars-breadcrumb-user-icon" ref="userNewsBadgeRef" v-click-outside="onUserNewsClick">
-			<el-badge :is-dot="true">
+			<el-badge :is-dot="alertCount > 0" :value="alertCount > 99 ? '99+' : alertCount || undefined" :hidden="alertCount === 0">
 				<el-icon :title="$t('message.user.title4')">
 					<ele-Bell />
 				</el-icon>
@@ -50,8 +50,9 @@
 			trigger="click"
 			transition="el-zoom-in-top"
 			virtual-triggering
-			:width="300"
+			:width="320"
 			:persistent="false"
+			@show="onUserNewsShow"
 		>
 			<UserNews />
 		</el-popover>
@@ -96,6 +97,7 @@ import other from '/@/utils/other';
 import mittBus from '/@/utils/mitt';
 import { Session, Local } from '/@/utils/storage';
 import { useLoginApi } from '/@/api/login';
+import { useMonitorApi } from '/@/api/monitor';
 import defaultAvatar from '/@/assets/default.png';
 
 // 引入组件
@@ -118,6 +120,18 @@ const state = reactive({
 	disabledSize: 'large',
 });
 const loginApi = useLoginApi();
+const monitorApi = useMonitorApi();
+
+// 站内告警提醒数量（未闭环事件）
+const alertCount = ref(0);
+const loadAlertCount = async () => {
+	try {
+		const res = await monitorApi.getEventPage({ pageNum: 1, pageSize: 1, status: 2 });
+		if (res && res.code == 200) alertCount.value = res.total || 0;
+	} catch (error) {
+		alertCount.value = 0;
+	}
+};
 
 // 设置分割样式
 const layoutUserFlexNum = computed(() => {
@@ -143,6 +157,11 @@ const onScreenfullClick = () => {
 // 消息通知点击时
 const onUserNewsClick = () => {
 	unref(userNewsRef).popperRef?.delayHide?.();
+};
+// 铃铛弹窗打开时刷新告警列表与计数
+const onUserNewsShow = () => {
+	loadAlertCount();
+	mittBus.emit('refreshUserNews');
 };
 // 布局配置 icon 点击时
 const onLayoutSetingClick = () => {
@@ -226,6 +245,7 @@ onMounted(() => {
 		initI18nOrSize('globalComponentSize', 'disabledSize');
 		initI18nOrSize('globalI18n', 'disabledI18n');
 	}
+	loadAlertCount();
 });
 </script>
 
