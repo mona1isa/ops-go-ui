@@ -122,6 +122,10 @@ const metricOptions = [
     { label: '磁盘使用率(%)', value: 'ops_disk_usage_percent' },
     { label: '网络接收(B/s)', value: 'ops_net_receive_bytes_per_second' },
     { label: '网络发送(B/s)', value: 'ops_net_transmit_bytes_per_second' },
+    { label: '进程数', value: 'ops_process_count' },
+    { label: '监听端口数', value: 'ops_listen_port_count' },
+    { label: '磁盘读(B/s)', value: 'ops_disk_read_bytes_per_second' },
+    { label: '磁盘写(B/s)', value: 'ops_disk_write_bytes_per_second' },
 ];
 
 const rules = reactive({

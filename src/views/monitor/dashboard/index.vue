@@ -141,9 +141,13 @@ const METRIC_META: Record<string, { name: string; unit: string; kind: 'percent' 
     ops_disk_usage_percent: { name: '磁盘使用率', unit: '%', kind: 'percent', labelKey: 'mountpoint' },
     ops_net_receive_bytes_per_second: { name: '网络接收', unit: 'B/s', kind: 'rate', labelKey: 'device' },
     ops_net_transmit_bytes_per_second: { name: '网络发送', unit: 'B/s', kind: 'rate', labelKey: 'device' },
+    ops_process_count: { name: '进程数', unit: '', kind: 'number' },
+    ops_listen_port_count: { name: '监听端口数', unit: '', kind: 'number' },
+    ops_disk_read_bytes_per_second: { name: '磁盘读', unit: 'B/s', kind: 'rate', labelKey: 'device' },
+    ops_disk_write_bytes_per_second: { name: '磁盘写', unit: 'B/s', kind: 'rate', labelKey: 'device' },
 };
 
-const CARD_ORDER = ['ops_cpu_usage_percent', 'ops_mem_usage_percent', 'ops_load1', 'ops_uptime_seconds', 'ops_disk_usage_percent', 'ops_net_receive_bytes_per_second', 'ops_net_transmit_bytes_per_second'];
+const CARD_ORDER = ['ops_cpu_usage_percent', 'ops_mem_usage_percent', 'ops_load1', 'ops_uptime_seconds', 'ops_disk_usage_percent', 'ops_net_receive_bytes_per_second', 'ops_net_transmit_bytes_per_second', 'ops_process_count', 'ops_listen_port_count', 'ops_disk_read_bytes_per_second', 'ops_disk_write_bytes_per_second'];
 
 const state = reactive({
     global: {
