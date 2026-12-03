@@ -34,6 +34,12 @@ service.interceptors.request.use(
 // 添加响应拦截器
 service.interceptors.response.use(
 	(response) => {
+		// 滑动续期：后端在 token 剩余有效期不足时通过响应头下发新 JWT，
+		// 前端立即写回 cookie，后续请求自动使用新 token，用户无感。
+		const refreshedToken = response.headers?.['x-refreshed-token'];
+		if (refreshedToken) {
+			Session.set('token', refreshedToken);
+		}
 		// 对响应数据做点什么
 		const res = response.data;
 		console.log('API Response:', res); // 调试日志

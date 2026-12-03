@@ -398,6 +398,7 @@ interface TerminalTab {
     terminal: Terminal | null;
     fitAddon: FitAddon | null;
     socket: WebSocket | null;
+    sessionId: string; // 后端下发的会话ID，页面卸载时用于通知后端关闭会话
     selectedKeyId: number | null;
     availableKeys: any[];
     showKeySelector: boolean;
@@ -652,8 +653,33 @@ watch(() => state.activeTab, (newTabId, oldTabId) => {
 });
 
 // 初始化页面
+// 页面卸载（关闭标签页/刷新）时同步通知后端关闭会话。
+// WebSocket 的 close 消息在直接关闭标签页时来不及发送，导致后端会话卡在"进行中"。
+// fetch keepalive 会在页面卸载后继续把请求发出，Authorization 头仍然可用。
+const notifySessionsClosedOnUnload = () => {
+    const token = getToken();
+    state.terminalMap.forEach((tab) => {
+        if (!tab.sessionId) return;
+        const apiBase = import.meta.env.VITE_API_URL || '';
+        fetch(`${apiBase}/api/session-record/close-on-unload`, {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { Authorization: token } : {}),
+            },
+            body: JSON.stringify({ sessionId: tab.sessionId }),
+        }).catch(() => {
+            // 页面卸载阶段忽略错误，后端还有幽灵会话巡检兜底
+        });
+    });
+};
+
 onMounted(async () => {
     await loadHostList();
+
+    window.addEventListener('beforeunload', notifySessionsClosedOnUnload);
+    window.addEventListener('pagehide', notifySessionsClosedOnUnload);
 
     // 监听 tagsView 关闭终端标签事件
     mittBus.on('onTerminalTabClose', (instanceId: number) => {
@@ -731,6 +757,7 @@ const addTerminalTab = async (instanceId: number, instanceName?: string) => {
         terminal: null,
         fitAddon: null,
         socket: null,
+        sessionId: '',
         selectedKeyId: null,
         availableKeys: [],
         showKeySelector: false,
@@ -915,6 +942,10 @@ const initTerminal = async (tab: TerminalTab) => {
                     tab.statusType = 'success';
                     tab.showKeySelector = false;
                     activeTabState.showKeySelector = false;
+                    // 保存后端下发的会话ID，供页面卸载时通知后端关闭（防止幽灵会话）
+                    if (msg.sessionId) {
+                        tab.sessionId = msg.sessionId;
+                    }
                     tab.terminal?.writeln('\x1b[32m' + msg.data + '\x1b[0m\r\n');
                     // 发送终端尺寸给后端
                     if (tab.socket && tab.terminal) {
@@ -1114,6 +1145,8 @@ const closePage = () => {
 // 组件卸载时清理
 onBeforeUnmount(() => {
     mittBus.off('onTerminalTabClose');
+    window.removeEventListener('beforeunload', notifySessionsClosedOnUnload);
+    window.removeEventListener('pagehide', notifySessionsClosedOnUnload);
     // 关闭所有连接
     state.terminalMap.forEach((tab) => {
         if (tab.socket) {

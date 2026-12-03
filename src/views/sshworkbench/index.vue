@@ -229,6 +229,7 @@ interface TermSession {
 	terminal: Terminal;
 	fitAddon: FitAddon;
 	socket: WebSocket | null;
+	sessionId: string; // 后端下发的会话ID，页面卸载时用于通知后端关闭
 	opened: boolean;
 	presetKeyId?: number; // 重连/切换凭证时预设的凭证ID，连接建立后自动连接
 	ro?: ResizeObserver; // 监听容器尺寸变化以自适应终端（容器在弹窗关闭/面板展开后才获得真实尺寸）
@@ -674,7 +675,7 @@ const openConnection = async (uid: number, instance: SshInstance, presetKeyId?: 
 		});
 		const fitAddon = new FitAddon();
 		terminal.loadAddon(fitAddon);
-		sess = { terminal, fitAddon, socket: null, opened: false, presetKeyId };
+		sess = { terminal, fitAddon, socket: null, sessionId: '', opened: false, presetKeyId };
 		sessions.set(uid, sess);
 	} else {
 		if (sess.socket) {
@@ -763,6 +764,10 @@ const openConnection = async (uid: number, instance: SshInstance, presetKeyId?: 
 						t.connecting = false;
 						t.status = '已连接';
 						t.statusType = 'success';
+					}
+					// 保存后端下发的会话ID，供页面卸载时通知后端关闭（防止幽灵会话）
+					if (msg.sessionId && sess) {
+						sess.sessionId = msg.sessionId;
 					}
 					state.keyDialogVisible = false;
 					if (uid === state.activeTabUid) safeFit(uid);
@@ -887,7 +892,31 @@ const onWindowResize = () => {
 };
 window.addEventListener('resize', onWindowResize);
 
+// 页面卸载（关闭标签页/刷新）时同步通知后端关闭会话。
+// WebSocket 的 close 消息在直接关闭标签页时来不及发送，会导致后端会话卡在"进行中"。
+// fetch keepalive 会在页面卸载后继续发出请求。
+const notifySessionsClosedOnUnload = () => {
+	const token = Session.get('token') || '';
+	const apiBase = import.meta.env.VITE_API_URL || '';
+	sessions.forEach((s) => {
+		if (!s.sessionId) return;
+		fetch(`${apiBase}/api/session-record/close-on-unload`, {
+			method: 'POST',
+			keepalive: true,
+			headers: {
+				'Content-Type': 'application/json',
+				...(token ? { Authorization: token } : {}),
+			},
+			body: JSON.stringify({ sessionId: s.sessionId }),
+		}).catch(() => {
+			// 页面卸载阶段忽略错误，后端还有幽灵会话巡检兜底
+		});
+	});
+};
+
 onMounted(async () => {
+	window.addEventListener('beforeunload', notifySessionsClosedOnUnload);
+	window.addEventListener('pagehide', notifySessionsClosedOnUnload);
 	// 本页为全屏静态路由（不经过 layout），layout 中的 NextLoading.done 不会执行，
 	// 需在此处主动移除全局 loading 遮罩，否则其占满一屏会把 #app 顶出视口导致页面空白
 	NextLoading.done();
@@ -916,6 +945,8 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+	window.removeEventListener('beforeunload', notifySessionsClosedOnUnload);
+	window.removeEventListener('pagehide', notifySessionsClosedOnUnload);
 	if (clickTimer) {
 		clearTimeout(clickTimer);
 		clickTimer = null;
