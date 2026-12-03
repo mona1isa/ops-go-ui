@@ -112,7 +112,8 @@ const canWrite = computed(() => {
     const infos: any = userInfo.userInfos;
     return infos && (Number(infos.id) === 1 || infos.username === 'admin' || (infos.authBtnList || []).includes('database:query:write'));
 });
-const isDarkTheme = ref(true);
+// 默认浅色：SQL 输入框（CodeMirror）默认使用浅色背景，用户可手动切深色
+const isDarkTheme = ref(false);
 const extensions = computed(() => {
     const base: any[] = [StreamLanguage.define(sql)];
     if (isDarkTheme.value) base.push(oneDark);
