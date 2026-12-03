@@ -613,6 +613,8 @@ declare type DbQueryResultType = {
 	rows: Record<string, any>[];
 	durMs: number;
 	message: string;
+	database?: string;
+	databaseType?: string;
 };
 
 declare type RowDbBackupPolicyType = {

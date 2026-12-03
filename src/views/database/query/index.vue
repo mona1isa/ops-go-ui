@@ -3,9 +3,14 @@
         <div class="layout-padding-view layout-padding-auto">
             <el-card shadow="hover">
                 <div class="app-search mb15">
-                    <el-select v-model="state.instanceId" size="default" placeholder="请选择数据库实例" style="max-width: 260px" filterable clearable @visible-change="onInstanceDropdown">
+                    <el-select v-model="state.instanceId" size="default" placeholder="请选择数据库实例" style="max-width: 260px" filterable clearable @visible-change="onInstanceDropdown" @change="onInstanceChange">
                         <el-option v-for="item in options" :key="item.id" :label="`${item.name}（${item.type}）`" :value="item.id" />
                     </el-select>
+                    <el-tooltip v-if="state.currentDb" :content="switchHint" placement="top">
+                        <el-tag size="default" type="info" class="ml10">
+                            当前库：{{ currentDbLabel }}
+                        </el-tag>
+                    </el-tooltip>
                     <el-button size="default" plain type="primary" class="ml10" v-auths="['database:query:execute']" :loading="state.executing" @click="onExecute">
                         <el-icon><ele-VideoPlay /></el-icon>执行
                     </el-button>
@@ -117,6 +122,8 @@ const extensions = computed(() => {
 const options = ref<any[]>([]);
 const state = reactive({
     instanceId: undefined as number | undefined,
+    currentDb: '',
+    currentDbType: '',
     sql: 'SELECT 1',
     allowWrite: false,
     executing: false,
@@ -128,6 +135,28 @@ const state = reactive({
     logParam: { pageNum: 1, pageSize: 10, instanceId: undefined as number | undefined, success: '', keyword: '' },
 });
 
+// 当前库标签：Redis 显示 DB 索引，其他类型显示库名
+const currentDbLabel = computed(() => {
+    if (state.currentDbType === 'redis') return `DB${state.currentDb}`;
+    return state.currentDb;
+});
+const switchHint = computed(() => {
+    switch (state.currentDbType) {
+        case 'mysql': return '执行 USE 库名 可切换当前库，后续查询在该库执行';
+        case 'postgres': return '执行 SET search_path TO schema 可切换当前 schema';
+        case 'redis': return '执行 SELECT 0-15 可切换当前 DB 索引';
+        default: return '';
+    }
+});
+
+// 切换实例时，当前库重置为该实例配置的库，并清空上一次结果
+const onInstanceChange = (val: number | undefined) => {
+    const found = options.value.find((o) => o.id === val);
+    state.currentDb = found ? (found.database || '') : '';
+    state.currentDbType = found ? (found.type || '') : '';
+    state.result = null;
+};
+
 // 下拉展开时刷新实例列表，保证新增/停用的实例即时可见
 const onInstanceDropdown = (visible: boolean) => {
     if (visible) loadOptions();
@@ -136,7 +165,13 @@ const onInstanceDropdown = (visible: boolean) => {
 const loadOptions = async () => {
     try {
         const res = await databaseApi.getInstanceOptions();
-        if (res && res.code == 200) options.value = res.data || [];
+        if (res && res.code == 200) {
+            options.value = res.data || [];
+            // 已选实例但当前库为空时，按实例配置初始化
+            if (state.instanceId && !state.currentDb) {
+                onInstanceChange(state.instanceId);
+            }
+        }
     } catch (error) {
         // 下拉加载失败时保持为空
     }
@@ -157,9 +192,22 @@ const onExecute = async () => {
             instanceId: state.instanceId,
             sql: state.sql,
             allowWrite: state.allowWrite,
+            database: state.currentDb,
         });
         if (res && res.code == 200) {
-            state.result = res.data;
+            const data = res.data;
+            // 切换库语句：只更新当前库与提示，不占结果表格
+            if (data?.message?.startsWith('已切换到库')) {
+                state.currentDb = data.database || state.currentDb;
+                state.result = null;
+                ElMessage.success(data.message);
+                return;
+            }
+            // 普通查询：同步后端回显的实际库，防止状态漂移
+            if (data?.database && data.database !== state.currentDb) {
+                state.currentDb = data.database;
+            }
+            state.result = data;
             state.activeTab = 'result';
             ElMessage.success('执行完成');
         }
