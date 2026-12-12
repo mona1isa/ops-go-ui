@@ -1020,7 +1020,7 @@ onUnmounted(() => {
 					padding: 0 4px;
 					margin-top: 15px;
 					cursor: pointer;
-					transition: all ease 0.3s;
+					transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 					.d-btn-item-left {
 						font-size: 20px;
 						border: 1px solid #c0d1f2;
@@ -1041,7 +1041,7 @@ onUnmounted(() => {
 					}
 				}
 				.d-btn-active {
-					transition: all ease 0.3s;
+					transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 					border: 1px solid #43bdf0;
 					color: #43bdf0;
 					.d-btn-item-left {

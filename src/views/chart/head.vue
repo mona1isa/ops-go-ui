@@ -57,31 +57,9 @@ onUnmounted(() => {
 		display: flex;
 		justify-content: center;
 		font-size: 18px;
-		letter-spacing: 5px;
-		background-image: -webkit-linear-gradient(
-			left,
-			var(--el-color-primary),
-			var(--el-color-primary-light-3) 25%,
-			var(--el-color-primary) 50%,
-			var(--el-color-primary-light-3) 75%,
-			var(--el-color-primary)
-		);
-		-webkit-text-fill-color: transparent;
-		-webkit-background-clip: text;
-		background-clip: text;
-		background-size: 200% 100%;
-		-webkit-animation: masked-animation-data-v-b02d8052 4s linear infinite;
-		animation: masked-animation-data-v-b02d8052 4s linear infinite;
-		-webkit-box-reflect: below -2px -webkit-gradient(linear, left top, left bottom, from(transparent), to(hsla(0, 0%, 100%, 0.1)));
-		position: relative;
-		@keyframes masked-animation {
-			0% {
-				background-position: 0 0;
-			}
-			100% {
-				background-position: -100% 0;
-			}
-		}
+		font-weight: 500;
+		letter-spacing: 2px;
+		color: var(--og-text-primary);
 		position: relative;
 		&::after {
 			content: '';
@@ -90,8 +68,8 @@ onUnmounted(() => {
 			bottom: -15px;
 			left: 50%;
 			transform: translateX(-50%);
-			border: 1px transparent solid;
-			border-image: linear-gradient(to right, var(--el-color-primary-light-9), var(--el-color-primary)) 1 10;
+			border: none;
+			border-bottom: 1px solid var(--og-hairline-strong);
 		}
 		span {
 			cursor: pointer;

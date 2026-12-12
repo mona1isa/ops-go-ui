@@ -240,19 +240,19 @@ const onHandleCurrentChange = (val: number) => {
 					border-radius: 2px;
 					display: flex;
 					flex-direction: column;
-					transition: all 0.3s ease;
+					transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 					&:hover {
 						cursor: pointer;
 						border: 1px solid var(--el-color-primary);
-						transition: all 0.3s ease;
+						transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 						box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.03);
 						.item-txt-title {
 							color: var(--el-color-primary) !important;
-							transition: all 0.3s ease;
+							transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 						}
 						.item-img {
 							img {
-								transition: all 0.3s ease;
+								transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 								transform: translateZ(0) scale(1.05);
 							}
 						}
@@ -262,7 +262,7 @@ const onHandleCurrentChange = (val: number) => {
 						height: 215px;
 						overflow: hidden;
 						img {
-							transition: all 0.3s ease;
+							transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 							width: 100%;
 							height: 100%;
 						}
@@ -280,11 +280,11 @@ const onHandleCurrentChange = (val: number) => {
 							-webkit-box-orient: vertical;
 							display: -webkit-box;
 							color: #666666;
-							transition: all 0.3s ease;
+							transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 							&:hover {
 								color: var(--el-color-primary);
 								text-decoration: underline;
-								transition: all 0.3s ease;
+								transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 							}
 						}
 						.item-txt-other {

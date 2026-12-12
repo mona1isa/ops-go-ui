@@ -137,7 +137,7 @@ const onSubmit = () => {
 				deptApi.addDept(state.ruleForm).then((res) => {
 					if (res && res.code === 200) {
 						closeDialog();
-						ElMessage.success('新增部门成功！');
+						ElMessage.success('部门已创建');
 						emit('refresh');
 					}
 				});
@@ -145,7 +145,7 @@ const onSubmit = () => {
 				deptApi.editDept(state.ruleForm).then((res) => {
 					if (res && res.code === 200) {
 						closeDialog();
-						ElMessage.success('修改部门成功！');
+						ElMessage.success('部门已更新');
 						emit('refresh');
 					}
 				});

@@ -347,18 +347,18 @@ const AuthAll = defineAsyncComponent(() => import('/@/components/auth/authAll.vu
 
 // 单个权限验证
 const onAuthClick = () => {
-	if (!auth('btn.add')) ElMessage.error('抱歉，您没有权限！');
-	else ElMessage.success('恭喜，您有权限！');
+	if (!auth('btn.add')) ElMessage.error('您没有访问权限');
+	else ElMessage.success('您有访问权限');
 };
 // 多个权限验证，满足一个则为 true
 const onAuthsClick = () => {
-	if (!auths(['btn.add', 'btn.edit', 'btn.del', 'btn.link'])) ElMessage.error('抱歉，您没有权限！');
-	else ElMessage.success('恭喜，您有权限！');
+	if (!auths(['btn.add', 'btn.edit', 'btn.del', 'btn.link'])) ElMessage.error('您没有访问权限');
+	else ElMessage.success('您有访问权限');
 };
 // 多个权限验证，全部满足则为 true
 const onAuthAllClick = () => {
-	if (!authAll(['btn.add', 'btn.edit', 'btn.del', 'btn.link'])) ElMessage.error('抱歉，您没有权限！');
-	else ElMessage.success('恭喜，您有权限！');
+	if (!authAll(['btn.add', 'btn.edit', 'btn.del', 'btn.link'])) ElMessage.error('您没有访问权限');
+	else ElMessage.success('您有访问权限');
 };
 </script>
 

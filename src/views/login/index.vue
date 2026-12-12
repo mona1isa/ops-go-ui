@@ -1,53 +1,28 @@
 <template>
 	<div class="login-container">
-		<!-- 背景装饰色块 -->
-		<div class="login-blob login-blob-top" aria-hidden="true">
-			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="1337" width="1337">
-				<defs>
-					<path
-						id="login-path-top"
-						opacity="1"
-						fill-rule="evenodd"
-						d="M1337,668.5 C1337,1037.455193874239 1037.455193874239,1337 668.5,1337 C523.6725684305388,1337 337,1236 370.50000000000006,1094 C434.03835568300906,824.6732385973953 6.906089672974592e-14,892.6277623047779 0,668.5000000000001 C0,299.5448061257611 299.5448061257609,1.1368683772161603e-13 668.4999999999999,0 C1037.455193874239,0 1337,299.544806125761 1337,668.5Z"
-					/>
-					<linearGradient id="login-grad-top" x1="0.79" y1="0.62" x2="0.21" y2="0.86">
-						<stop offset="0" stop-color="rgb(88,62,213)" stop-opacity="1" />
-						<stop offset="1" stop-color="rgb(23,215,250)" stop-opacity="1" />
-					</linearGradient>
-				</defs>
-				<g opacity="1">
-					<use xlink:href="#login-path-top" fill="url(#login-grad-top)" fill-opacity="1" />
-				</g>
-			</svg>
-		</div>
-		<div class="login-blob login-blob-bottom" aria-hidden="true">
-			<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" height="896" width="967.8852157128662">
-				<defs>
-					<path
-						id="login-path-bottom"
-						opacity="1"
-						fill-rule="evenodd"
-						d="M896,448 C1142.6325445712241,465.5747656464056 695.2579309733121,896 448,896 C200.74206902668806,896 5.684341886080802e-14,695.2579309733121 0,448.0000000000001 C0,200.74206902668806 200.74206902668791,5.684341886080802e-14 447.99999999999994,0 C695.2579309733121,0 475,418 896,448Z"
-					/>
-					<linearGradient id="login-grad-bottom" x1="0.5" y1="0" x2="0.5" y2="1">
-						<stop offset="0" stop-color="rgb(40,175,240)" stop-opacity="1" />
-						<stop offset="1" stop-color="rgb(18,15,196)" stop-opacity="1" />
-					</linearGradient>
-				</defs>
-				<g opacity="1">
-					<use xlink:href="#login-path-bottom" fill="url(#login-grad-bottom)" fill-opacity="1" />
-				</g>
-			</svg>
-		</div>
+		<!-- 左侧：品牌与产品说明（安静的中性表面，唯一亮点是一颗在线状态点） -->
+		<aside class="login-aside">
+			<div class="login-aside-top">
+				<img class="login-mark" src="/favicon.ico" alt="Ops-Go 标志" />
+				<span class="login-wordmark">Ops-Go</span>
+			</div>
+			<div class="login-aside-body">
+				<h2 class="login-aside-title">运维工作台</h2>
+				<p class="login-aside-desc">管理主机、SSH 会话、脚本任务与告警，一切状态清晰可见。</p>
+				<div class="login-aside-status">
+					<span class="og-status-dot" aria-hidden="true"></span>
+					<span>系统运行正常</span>
+				</div>
+			</div>
+			<div class="login-aside-foot">一站式运维解决方案</div>
+		</aside>
 
-		<div class="login-main">
+		<!-- 右侧：登录卡片 -->
+		<main class="login-main">
 			<div class="login-card">
 				<header class="login-card-header">
-					<div class="login-card-logo">
-						<img :src="logoMini" alt="logo" />
-					</div>
-					<h1>欢迎回来！</h1>
-					<p>{{ getThemeConfig.globalTitle }} · {{ getThemeConfig.globalViceTitleMsg }}</p>
+					<h1 class="login-card-title">登录 Ops-Go</h1>
+					<p class="login-card-subtitle">{{ getThemeConfig.globalViceTitleMsg }}</p>
 				</header>
 				<section class="login-card-content">
 					<Account />
@@ -56,7 +31,7 @@
 					<p class="login-card-footer-tip">忘记密码请联系系统管理员</p>
 				</footer>
 			</div>
-		</div>
+		</main>
 	</div>
 </template>
 
@@ -65,7 +40,6 @@ import { defineAsyncComponent, onMounted, computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useThemeConfig } from '/@/stores/themeConfig';
 import { NextLoading } from '/@/utils/loading';
-import logoMini from '/@/assets/logo.png';
 
 // 引入组件
 const Account = defineAsyncComponent(() => import('/@/views/login/component/account.vue'));
@@ -86,101 +60,147 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+/* 非对称分栏：左侧品牌冷静，右侧表单清晰。全屏、桌面比例。 */
 .login-container {
-	position: relative;
+	display: flex;
+	width: 100%;
 	height: 100%;
-	overflow: hidden;
-	background-color: #dbe0f9;
-	font-family: 'Roboto', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
-	.login-blob {
-		position: absolute;
-		pointer-events: none;
-		svg {
-			display: block;
-		}
-	}
-	.login-blob-top {
-		top: -900px;
-		right: -300px;
-	}
-	.login-blob-bottom {
-		bottom: -500px;
-		left: -200px;
-	}
-	.login-main {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 100%;
-		position: relative;
-		z-index: 1;
-	}
-	.login-card {
-		width: 400px;
-		padding: 40px;
-		background-color: #fff;
-		border-radius: 20px;
-		box-shadow: 0 20px 60px rgba(63, 74, 148, 0.18);
-		animation: loginCardIn 0.6s ease;
-		.login-card-header {
-			margin-bottom: 40px;
-			.login-card-logo {
-				width: 70px;
-				height: 70px;
-				border-radius: 50px;
-				background-color: #6065d9;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				img {
-					width: 40px;
-					height: 40px;
-					border-radius: 50%;
-				}
-			}
-			h1 {
-				margin: 40px 0 0;
-				color: #6065d9;
-				font-size: 35px;
-				font-weight: 500;
-				line-height: 1.2;
-			}
-			p {
-				margin: 5px 0 0;
-				color: #6065d9;
-				font-size: 18px;
-				font-weight: 300;
-			}
-		}
-		.login-card-content {
-			min-height: 190px;
-		}
-		.login-card-footer {
-			display: flex;
-			justify-content: center;
-			align-items: flex-end;
-			margin-top: 40px;
-			p {
-				margin: 0;
-				font-size: 14px;
-				font-weight: 100;
-				color: #6065d9;
-			}
-			.login-card-footer-tip {
-				color: #9aa0bd;
-			}
-		}
-	}
+	background: var(--og-ink-050);
 }
 
-@keyframes loginCardIn {
-	from {
-		opacity: 0;
-		transform: translateY(20px);
+/* --- 左侧品牌区 ---------------------------------------------------------- */
+.login-aside {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex: 0 0 46%;
+	padding: var(--og-space-8) var(--og-space-10);
+	background: var(--og-ink-900);
+	color: var(--og-text-primary-dark);
+	overflow: hidden;
+}
+
+.login-aside-top {
+	display: flex;
+	align-items: center;
+	gap: var(--og-space-3);
+}
+
+.login-mark {
+	width: 32px;
+	height: 32px;
+	flex: none;
+}
+
+.login-wordmark {
+	font-size: 18px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.login-aside-body {
+	margin: auto 0;
+	max-width: 24rem;
+}
+
+.login-aside-title {
+	margin: 0 0 var(--og-space-4);
+	font-size: 28px;
+	line-height: 1.2;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.login-aside-desc {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.7;
+	color: var(--og-text-secondary-dark);
+}
+
+.login-aside-status {
+	display: flex;
+	align-items: center;
+	gap: var(--og-space-2);
+	margin-top: var(--og-space-8);
+	font-size: 13px;
+	color: var(--og-text-secondary-dark);
+}
+
+/* 签名细节：安静的绿色在线点，不闪烁、不发光 */
+.og-status-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--og-positive);
+	flex: none;
+}
+
+.login-aside-foot {
+	font-size: 12px;
+	color: var(--og-text-muted-dark);
+}
+
+/* --- 右侧登录区 ---------------------------------------------------------- */
+.login-main {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 1 1 auto;
+	padding: var(--og-space-8);
+}
+
+.login-card {
+	width: 100%;
+	max-width: 400px;
+	padding: var(--og-space-8);
+	background: var(--og-ink-025);
+	border: 1px solid var(--og-hairline);
+	border-radius: var(--og-radius-panel);
+	box-shadow: var(--og-shadow-md);
+}
+
+.login-card-header {
+	margin-bottom: var(--og-space-8);
+}
+
+.login-card-title {
+	margin: 0;
+	color: var(--og-text-primary);
+	font-size: 24px;
+	line-height: 1.3;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+
+.login-card-subtitle {
+	margin: var(--og-space-2) 0 0;
+	color: var(--og-text-secondary);
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+.login-card-footer {
+	display: flex;
+	justify-content: center;
+	margin-top: var(--og-space-6);
+}
+
+.login-card-footer-tip {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--og-text-muted);
+}
+
+/* 窄屏：品牌区收起，单卡居中 */
+@media screen and (max-width: 900px) {
+	.login-aside {
+		display: none;
 	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
+	.login-main {
+		padding: var(--og-space-6);
 	}
 }
 </style>

@@ -39,16 +39,25 @@ const viteConfig = defineConfig((mode: ConfigEnv) => {
 		build: {
 			outDir: 'dist',
 			chunkSizeWarningLimit: 1500,
+			// 内网/HTTP1.1 环境下，全量 modulepreload 会一次性并发几十个 JS 请求，
+			// 同域连接数被打满导致页面长时间白屏。关闭预加载，改为按需加载。
+			modulePreload: false,
 			rollupOptions: {
 				output: {
 					chunkFileNames: 'assets/js/[name]-[hash].js',
 					entryFileNames: 'assets/js/[name]-[hash].js',
 					assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
-					manualChunks(id) {
-						if (id.includes('node_modules')) {
-							return id.toString().match(/\/node_modules\/(?!.pnpm)(?<moduleName>[^\/]*)\//)?.groups!.moduleName ?? 'vender';
-						}
-					},
+				// 将依赖收敛为少数几个 chunk，避免每个包一个文件导致几十个并发请求
+				manualChunks(id) {
+					if (!id.includes('node_modules')) return;
+					if (id.includes('echarts') || id.includes('zrender')) return 'charts';
+					if (id.includes('element-plus') || id.includes('@element-plus')) return 'element-plus';
+					if (id.includes('xterm')) return 'xterm';
+					if (id.includes('@codemirror') || id.includes('codemirror')) return 'codemirror';
+					if (id.includes('@wangeditor') || id.includes('vue-wangeditor')) return 'editor';
+					if (id.includes('jszip') || id.includes('file-saver') || id.includes('xlsx')) return 'file-utils';
+					return 'vendor';
+				},
 				},
 				...(JSON.parse(env.VITE_OPEN_CDN) ? { external: buildConfig.external } : {}),
 			},

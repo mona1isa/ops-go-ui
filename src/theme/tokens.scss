@@ -1,0 +1,139 @@
+/* ==========================================================================
+ * Ops-Go 设计令牌 (unslop)
+ * --------------------------------------------------------------------------
+ * 方向：沉稳 / 精确 / 克制。Ink 冷灰中性阶 + 单一钴蓝强调色。
+ * 所有页面应使用这里的变量，禁止散落硬编码颜色 / 任意像素值。
+ * ========================================================================== */
+
+:root {
+	/* --- 中性色阶 (ink, 冷灰蓝) ------------------------------------------- */
+	/* 深色 */
+	--og-ink-950: #0b0d14; /* 最深表面：侧栏 */
+	--og-ink-900: #0f1219; /* 页面背景 */
+	--og-ink-850: #141820; /* 卡片 */
+	--og-ink-800: #1a1e28; /* 抬起表面 / 选中行 */
+	--og-ink-700: #232a36; /* 边框（hairline 用 primary 透明度实现） */
+	/* 浅色 */
+	--og-ink-050: #f5f7fa; /* 页面背景 */
+	--og-ink-025: #ffffff; /* 卡片 */
+	--og-ink-100: #eceff4; /* 抬起表面 / 输入框 */
+	--og-ink-150: #e2e8f0; /* 边框 */
+
+	/* --- 文字三种角色 ------------------------------------------------------ */
+	--og-text-primary: #1a2231;
+	--og-text-secondary: #556070;
+	--og-text-muted: #7b8698;
+	/* 深色模式覆盖（在 dark 块中） */
+	--og-text-primary-dark: #eef0f5;
+	--og-text-secondary-dark: #a3a9b8;
+	--og-text-muted-dark: #7a8296;
+
+	/* --- hairline ---------------------------------------------------------- */
+	--og-hairline: rgba(26, 34, 49, 0.08);
+	--og-hairline-strong: rgba(26, 34, 49, 0.14);
+	--og-hairline-dark: rgba(238, 240, 245, 0.08);
+
+	/* --- 强调色 ------------------------------------------------------------ */
+	--og-accent: #2f6feb;
+	--og-accent-hover: #255cc9;
+	--og-accent-active: #1f4ea8;
+	--og-accent-soft: rgba(47, 111, 235, 0.1);
+	--og-accent-on: #ffffff; /* accent 上的文字 */
+
+	/* --- 语义色（收敛， toned） -------------------------------------------- */
+	--og-positive: #16a34a;
+	--og-positive-soft: rgba(22, 163, 74, 0.12);
+	--og-negative: #dc2626;
+	--og-negative-soft: rgba(220, 38, 38, 0.12);
+	--og-warning: #b45309;
+	--og-warning-soft: rgba(180, 83, 9, 0.12);
+
+	/* --- 间距：4px 网格 ----------------------------------------------------- */
+	--og-space-1: 4px;
+	--og-space-2: 8px;
+	--og-space-3: 12px;
+	--og-space-4: 16px;
+	--og-space-5: 20px;
+	--og-space-6: 24px;
+	--og-space-8: 32px;
+	--og-space-10: 40px;
+	--og-space-12: 48px;
+	--og-space-16: 64px;
+
+	/* --- 圆角：嵌套相加 ----------------------------------------------------- */
+	--og-radius-control: 8px;
+	--og-radius-card: 12px;
+	--og-radius-panel: 16px;
+	--og-radius-pill: 999px;
+
+	/* --- 字体（纯本地字体栈，不依赖外部 CDN） ------------------------------- */
+	/* 中文优先系统已装的思源黑体/苹方/微软雅黑；西文优先 Inter，缺失时回退 system-ui */
+	--og-font-sans: 'Inter', 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--og-font-mono: 'IBM Plex Mono', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+	/* 字号（CJK 行高更松：1.5–1.7） */
+	--og-text-xs: 12px;
+	--og-text-sm: 13px;
+	--og-text-base: 14px;
+	--og-text-md: 16px;
+	--og-text-lg: 20px;
+	--og-text-xl: 28px;
+	--og-text-2xl: 32px;
+
+	/* --- 动效 -------------------------------------------------------------- */
+	--og-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--og-duration-fast: 120ms;
+	--og-duration-base: 180ms;
+	--og-duration-enter: 360ms;
+
+	/* --- 深度（浅色：小阴影中性） ------------------------------------------ */
+	--og-shadow-sm: 0 1px 2px rgba(11, 13, 20, 0.05);
+	--og-shadow-md: 0 8px 24px rgba(11, 13, 20, 0.06);
+
+	/* --- 签名：在线状态点 --------------------------------------------------- */
+	--og-status-online: var(--og-positive);
+
+	/* --- Element Plus 主色对齐（settings 抽屉会覆盖为自选色） --------------- */
+	--el-color-primary: var(--og-accent);
+	--el-color-primary-light-3: #6b95f0;
+	--el-color-primary-light-5: #94b3f5;
+	--el-color-primary-light-7: #bfd2f9;
+	--el-color-primary-light-8: #d7e2fb;
+	--el-color-primary-light-9: #eaf0fd;
+	--el-color-primary-dark-2: var(--og-accent-hover);
+}
+
+/* 深色模式：把中性/文字/hairline 切到冷灰深色阶 */
+[data-theme='dark'] {
+	--og-text-primary: var(--og-text-primary-dark);
+	--og-text-secondary: var(--og-text-secondary-dark);
+	--og-text-muted: var(--og-text-muted-dark);
+	--og-hairline: var(--og-hairline-dark);
+	--og-hairline-strong: rgba(238, 240, 245, 0.16);
+	--og-accent: #5b8ff7;
+	--og-accent-hover: #79a6fa;
+	--og-accent-active: #4373d4;
+	--og-accent-soft: rgba(91, 143, 247, 0.14);
+	--og-shadow-sm: none;
+	--og-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* 全局基础：页面字体与数字格式 */
+html,
+body,
+#app {
+	font-family: var(--og-font-sans);
+}
+
+/* 数字统一 tabular */
+.og-num {
+	font-family: var(--og-font-mono);
+	font-variant-numeric: tabular-nums;
+	font-feature-settings: 'tnum';
+}
+
+/* 键盘焦点环（仅在键盘导航时），使用强调色 */
+:focus-visible {
+	outline: 2px solid var(--og-accent);
+	outline-offset: 2px;
+}

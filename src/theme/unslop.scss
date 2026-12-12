@@ -1,0 +1,202 @@
+/* ==========================================================================
+ * Ops-Go 全局组件收敛层 (unslop)
+ * --------------------------------------------------------------------------
+ * 统一所有业务页里的 Element Plus 组件外观，让业务页面无需逐一改动也遵循
+ * 同一套：中性表面、单一强调、hairline 边框、克制的状态、统一圆角与间距。
+ * 不触碰组件行为与 DOM，只覆盖样式。
+ * ========================================================================== */
+
+/* --- 卡片：去 hover 投影，改 hairline 表面步进 ---------------------------- */
+.el-card {
+	border: 1px solid var(--og-hairline) !important;
+	border-radius: var(--og-radius-card) !important;
+	background: var(--og-ink-025) !important;
+	box-shadow: none !important;
+	transition: border-color var(--og-duration-fast) var(--og-ease);
+	&:hover {
+		box-shadow: none !important;
+		border-color: var(--og-hairline-strong) !important;
+	}
+}
+.el-card__header {
+	padding: var(--og-space-4) var(--og-space-5);
+	border-bottom: 1px solid var(--og-hairline);
+	color: var(--og-text-primary);
+	font-weight: 500;
+}
+.el-card__body {
+	padding: var(--og-space-5);
+}
+
+/* --- 按钮：彩色 plain 一律收敛为中性；primary 保持唯一强调 ---------------- */
+.el-button {
+	border-radius: var(--og-radius-control) !important;
+	font-weight: 400;
+	transition: background var(--og-duration-fast) var(--og-ease), border-color var(--og-duration-fast) var(--og-ease), color var(--og-duration-fast) var(--og-ease);
+}
+.el-button:not(.el-button--primary):not(.el-button--text) {
+	--el-button-bg-color: var(--og-ink-025);
+	--el-button-border-color: var(--og-hairline-strong);
+	--el-button-text-color: var(--og-text-secondary);
+	--el-button-hover-bg-color: var(--og-ink-100);
+	--el-button-hover-border-color: var(--og-accent);
+	--el-button-hover-text-color: var(--og-accent);
+	--el-button-active-bg-color: var(--og-ink-100);
+}
+.el-button--primary {
+	--el-button-bg-color: var(--og-accent);
+	--el-button-border-color: var(--og-accent);
+	--el-button-hover-bg-color: var(--og-accent-hover);
+	--el-button-hover-border-color: var(--og-accent-hover);
+	--el-button-active-bg-color: var(--og-accent-active);
+	--el-button-active-border-color: var(--og-accent-active);
+}
+/* 危险操作仍保留语义色，但不加发光 */
+.el-button--danger {
+	--el-button-bg-color: var(--og-negative);
+	--el-button-border-color: var(--og-negative);
+	--el-button-hover-bg-color: #b91c1c;
+	--el-button-hover-border-color: #b91c1c;
+}
+.el-button.is-plain.el-button--danger {
+	--el-button-bg-color: transparent;
+	--el-button-text-color: var(--og-negative);
+	--el-button-border-color: var(--og-negative);
+}
+/* 文本按钮退到强调色 */
+.el-button--text {
+	color: var(--og-accent);
+}
+
+/* --- Tag：去深色发光胶囊，改安静的小标签 -------------------------------- */
+.el-tag {
+	border-radius: var(--og-radius-control) !important;
+	font-weight: 400;
+	box-shadow: none !important;
+}
+.el-tag--dark,
+.el-tag.effect-dark {
+	background: var(--og-ink-100) !important;
+	border-color: var(--og-hairline-strong) !important;
+	color: var(--og-text-secondary) !important;
+}
+.el-tag--success,
+.el-tag--success.effect-light {
+	--el-tag-bg-color: var(--og-positive-soft);
+	--el-tag-border-color: transparent;
+	--el-tag-text-color: var(--og-positive);
+}
+.el-tag--danger,
+.el-tag--danger.effect-light {
+	--el-tag-bg-color: var(--og-negative-soft);
+	--el-tag-border-color: transparent;
+	--el-tag-text-color: var(--og-negative);
+}
+.el-tag--warning,
+.el-tag--warning.effect-light {
+	--el-tag-bg-color: var(--og-warning-soft);
+	--el-tag-border-color: transparent;
+	--el-tag-text-color: var(--og-warning);
+}
+
+/* --- 表格：安静表头、清晰行状态、对齐 ------------------------------------ */
+.el-table {
+	--el-table-border-color: var(--og-hairline);
+	--el-table-header-bg-color: var(--og-ink-050);
+	--el-table-header-text-color: var(--og-text-secondary);
+	--el-table-text-color: var(--og-text-primary);
+	--el-table-row-hover-bg-color: var(--og-ink-050);
+	font-size: 13px;
+}
+.el-table th.el-table__cell {
+	font-weight: 500 !important;
+	line-height: 1.5;
+}
+.el-table .cell {
+	line-height: 1.5;
+}
+.el-table__row--striped td.el-table__cell {
+	background: transparent;
+}
+/* 当前行 / 键盘焦点：表面步进 + accent 细线，不用渐变 */
+.el-table__body tr.current-row > td.el-table__cell {
+	background: var(--og-accent-soft) !important;
+	box-shadow: inset 2px 0 0 var(--og-accent);
+}
+
+/* --- 分页：mono 数字、安静背景 ------------------------------------------- */
+.el-pagination {
+	--el-pagination-bg-color: var(--og-ink-025);
+	--el-pagination-text-color: var(--og-text-secondary);
+	--el-pagination-button-color: var(--og-text-secondary);
+	--el-pagination-button-bg-color: var(--og-ink-025);
+	--el-pagination-hover-color: var(--og-accent);
+	font-weight: 400;
+}
+.el-pager li {
+	font-family: var(--og-font-mono);
+	font-variant-numeric: tabular-nums;
+	border-radius: var(--og-radius-control) !important;
+}
+.el-pager li.is-active {
+	background: var(--og-accent) !important;
+	color: var(--og-accent-on) !important;
+}
+
+/* --- 表单输入：统一圆角、hairline、焦点 accent ---------------------------- */
+.el-input__wrapper,
+.el-select__wrapper,
+.el-textarea__inner {
+	border-radius: var(--og-radius-control) !important;
+	box-shadow: 0 0 0 1px var(--og-hairline-strong) inset !important;
+	transition: box-shadow var(--og-duration-fast) var(--og-ease);
+}
+.el-input__wrapper:hover,
+.el-select__wrapper:hover {
+	box-shadow: 0 0 0 1px var(--og-accent) inset !important;
+}
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focus,
+.el-textarea__inner:focus {
+	box-shadow: 0 0 0 1px var(--og-accent) inset, 0 0 0 2px var(--og-accent-soft) !important;
+}
+.el-input__inner,
+.el-select__placeholder,
+.el-textarea__inner {
+	font-size: 14px;
+	color: var(--og-text-primary);
+}
+
+/* --- 弹窗 / drawer：安静表面与 hairline ---------------------------------- */
+.el-dialog,
+.el-drawer {
+	border-radius: var(--og-radius-panel) !important;
+}
+.el-dialog__title,
+.el-drawer__title {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--og-text-primary);
+}
+.el-dialog__header,
+.el-drawer__header {
+	margin-right: 0;
+}
+
+/* --- 状态色文字链接：统一强调色，不用默认蓝 ------------------------------ */
+.el-link.el-link--primary {
+	--el-link-text-color: var(--og-accent);
+	--el-link-hover-text-color: var(--og-accent-hover);
+}
+
+/* --- 开关： active 用强调色 ---------------------------------------------- */
+.el-switch.is-checked .el-switch__core {
+	--el-switch-on-color: var(--og-accent);
+}
+
+/* --- 警告 / 通知：去彩色阴影 --------------------------------------------- */
+.el-message,
+.el-notification {
+	border-radius: var(--og-radius-control) !important;
+	box-shadow: var(--og-shadow-md) !important;
+}

@@ -1821,7 +1821,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
         color: #d4d4d4;
 
         &:hover {
-            color: #409eff;
+            color: var(--og-accent);
         }
     }
 }
@@ -1877,7 +1877,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
     transform: translateY(-50%);
     width: 28px;
     height: 64px;
-    background: #409eff;
+    background: var(--og-accent);
     color: #fff;
     display: flex;
     flex-direction: column;
@@ -1964,7 +1964,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
         cursor: pointer;
 
         &.clickable .el-breadcrumb__inner {
-            color: #409eff;
+            color: var(--og-accent);
 
             &:hover {
                 text-decoration: underline;
@@ -1993,7 +1993,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
 
     &.folder-link {
         cursor: pointer;
-        color: #409eff;
+        color: var(--og-accent);
 
         &:hover {
             text-decoration: underline;
@@ -2002,14 +2002,14 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
 }
 
 .file-icon {
-    color: #409eff;
+    color: var(--og-accent);
     flex-shrink: 0;
 }
 
 .action-icon {
     cursor: pointer;
     margin-right: 8px;
-    color: #409eff;
+    color: var(--og-accent);
     transition: color 0.2s;
 
     &:hover {
@@ -2051,7 +2051,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
     padding: 10px 0;
 
     .download-icon {
-        color: #409eff;
+        color: var(--og-accent);
         flex-shrink: 0;
     }
 
@@ -2086,7 +2086,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
         margin-bottom: 16px;
 
         .file-type-icon {
-            color: #409eff;
+            color: var(--og-accent);
             flex-shrink: 0;
         }
 
@@ -2195,13 +2195,13 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
     position: fixed;
     width: 12px;
     height: 12px;
-    background: #409eff;
+    background: var(--og-accent);
     border-radius: 50%;
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 8px rgba(64, 158, 255, 0.4);
+    transition: transform var(--og-duration-enter) var(--og-ease), opacity var(--og-duration-enter) var(--og-ease);
+    box-shadow: none;
 
     &.animate-in {
         transform: translate(-50%, -50%) scale(3);
@@ -2229,21 +2229,19 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
     border-radius: 8px;
     padding: 16px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
     background: #ffffff;
     position: relative;
 
     &:hover {
-        border-color: #409eff;
-        background: #f0f9ff;
-        box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
-        transform: translateY(-2px);
+        border-color: var(--og-accent);
+        background: var(--og-ink-100);
     }
 
     &.active {
-        border-color: #409eff;
-        background: #ecf5ff;
-        box-shadow: 0 4px 16px rgba(64, 158, 255, 0.25);
+        border-color: var(--og-accent);
+        background: var(--og-accent-soft);
+        box-shadow: inset 0 0 0 1px var(--og-accent);
     }
 
     .key-header {
@@ -2261,7 +2259,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        transition: all 0.3s ease;
+        transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
         background: #f5f7fa;
 
         .el-icon {
@@ -2274,7 +2272,7 @@ const uploadChunkedFile = async (file: File, instanceId: number, keyId: number) 
         background: #e6f7ff;
 
         .el-icon {
-            color: #409eff;
+            color: var(--og-accent);
         }
     }
 

@@ -17,30 +17,30 @@ export const useThemeConfig = defineStore('themeConfig', {
 			/**
 			 * 全局主题
 			 */
-			// 默认 primary 主题颜色
-			primary: '#409eff',
+			// 默认 primary 主题颜色（与 tokens.scss --og-accent 一致）
+			primary: '#2f6feb',
 			// 是否开启深色模式
 			isIsDark: false,
 
 			/**
 			 * 顶栏设置
 			 */
-			// 默认顶栏导航背景颜色
+			// 默认顶栏导航背景颜色（中性）
 			topBar: '#ffffff',
 			// 默认顶栏导航字体颜色
-			topBarColor: '#606266',
+			topBarColor: '#556070',
 			// 是否开启顶栏背景颜色渐变
 			isTopBarColorGradual: false,
 
 			/**
 			 * 菜单设置
 			 */
-			// 默认菜单导航背景颜色
-			menuBar: '#545c64',
+			// 默认菜单导航背景颜色（ink 冷灰深阶）
+			menuBar: '#141820',
 			// 默认菜单导航字体颜色
-			menuBarColor: '#eaeaea',
-			// 默认菜单高亮背景色
-			menuBarActiveColor: 'rgba(0, 0, 0, 0.2)',
+			menuBarColor: '#a3a9b8',
+			// 默认菜单高亮背景色（表面步进 + 细线，不用半透明黑）
+			menuBarActiveColor: 'rgba(91, 143, 247, 0.14)',
 			// 是否开启菜单背景颜色渐变
 			isMenuBarColorGradual: false,
 

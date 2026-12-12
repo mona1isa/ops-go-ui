@@ -1061,7 +1061,7 @@ defineExpose({
     transform: translateY(-50%);
     width: 28px;
     height: 64px;
-    background: #409eff;
+    background: var(--og-accent);
     color: #fff;
     display: flex;
     flex-direction: column;
@@ -1139,7 +1139,7 @@ defineExpose({
         cursor: pointer;
 
         &.clickable .el-breadcrumb__inner {
-            color: #409eff;
+            color: var(--og-accent);
 
             &:hover {
                 text-decoration: underline;
@@ -1168,7 +1168,7 @@ defineExpose({
 
     &.folder-link {
         cursor: pointer;
-        color: #409eff;
+        color: var(--og-accent);
 
         &:hover {
             text-decoration: underline;
@@ -1177,14 +1177,14 @@ defineExpose({
 }
 
 .file-icon {
-    color: #409eff;
+    color: var(--og-accent);
     flex-shrink: 0;
 }
 
 .action-icon {
     cursor: pointer;
     margin-right: 8px;
-    color: #409eff;
+    color: var(--og-accent);
     transition: color 0.2s;
 
     &:hover {
@@ -1229,7 +1229,7 @@ defineExpose({
         margin-bottom: 16px;
 
         .file-type-icon {
-            color: #409eff;
+            color: var(--og-accent);
             flex-shrink: 0;
         }
 
@@ -1277,21 +1277,19 @@ defineExpose({
     border-radius: 8px;
     padding: 16px;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
     background: #ffffff;
     position: relative;
 
     &:hover {
-        border-color: #409eff;
-        background: #f0f9ff;
-        box-shadow: 0 4px 12px rgba(64, 158, 255, 0.15);
-        transform: translateY(-2px);
+        border-color: var(--og-accent);
+        background: var(--og-ink-100);
     }
 
     &.active {
-        border-color: #409eff;
-        background: #ecf5ff;
-        box-shadow: 0 4px 16px rgba(64, 158, 255, 0.25);
+        border-color: var(--og-accent);
+        background: var(--og-accent-soft);
+        box-shadow: inset 0 0 0 1px var(--og-accent);
     }
 
     .key-header {
@@ -1309,7 +1307,7 @@ defineExpose({
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        transition: all 0.3s ease;
+        transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
         background: #f5f7fa;
 
         .el-icon {
@@ -1322,7 +1320,7 @@ defineExpose({
         background: #e6f7ff;
 
         .el-icon {
-            color: #409eff;
+            color: var(--og-accent);
         }
     }
 

@@ -518,7 +518,7 @@ onUnmounted(() => {
 						height: 35px;
 						display: flex;
 						align-items: center;
-						transition: all 0.3s ease;
+						transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 						padding: 5px 10px;
 						border: 1px dashed transparent;
 						background: var(--next-bg-color);
@@ -526,19 +526,19 @@ onUnmounted(() => {
 						i,
 						.name {
 							color: var(--el-text-color-secondary);
-							transition: all 0.3s ease;
+							transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 							white-space: nowrap;
 							text-overflow: ellipsis;
 							overflow: hidden;
 						}
 						&:hover {
-							transition: all 0.3s ease;
+							transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 							border: 1px dashed var(--el-color-primary);
 							background: var(--el-color-primary-light-9);
 							border-radius: 5px;
 							i,
 							.name {
-								transition: all 0.3s ease;
+								transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 								color: var(--el-color-primary);
 							}
 						}
@@ -567,7 +567,7 @@ onUnmounted(() => {
 						padding: 0 10px;
 						border-radius: 3px;
 						cursor: move;
-						transition: all 0.3s ease;
+						transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 						min-width: 94.5px;
 						background: var(--el-color-white);
 						border: 1px solid var(--el-border-color-light, #ebeef5);
@@ -579,7 +579,7 @@ onUnmounted(() => {
 						&:hover {
 							border: 1px dashed var(--el-color-primary);
 							background: var(--el-color-primary-light-9);
-							transition: all 0.3s ease;
+							transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 							color: var(--el-color-primary);
 							i {
 								cursor: Crosshair;

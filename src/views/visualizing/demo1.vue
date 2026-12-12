@@ -18,7 +18,7 @@
 				</div>
 				<div class="visualizing-container-head-right">
 					<div class="visualizing-container-head-right-text">
-						<div class="visualizing-container-head-right-text-box">🌤 多云转晴东南风 26~30℃</div>
+						<div class="visualizing-container-head-right-text-box">多云转晴东南风 26~30℃</div>
 					</div>
 				</div>
 			</div>

@@ -244,7 +244,7 @@ const onSubmit = () => {
 			callApi.then((res) => {
 				closeDialog();
 				emit('refresh'); // 确保接口成功后再触发刷新
-				const msg = state.dialog.type === 'add' ? '新增用户成功！' : '修改用户成功！';
+				const msg = state.dialog.type === 'add' ? '用户已创建' : '用户已更新';
 				ElMessage.success(msg);
 			}).catch((error) => {
 				ElMessage.error(error.message);

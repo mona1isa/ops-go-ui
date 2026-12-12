@@ -511,7 +511,7 @@ onMounted(() => {
 					i {
 						right: 0px !important;
 						bottom: 0px !important;
-						transition: all ease 0.3s;
+						transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 					}
 				}
 				i {
@@ -520,7 +520,7 @@ onMounted(() => {
 					bottom: -10px;
 					font-size: 70px;
 					transform: rotate(-30deg);
-					transition: all ease 0.3s;
+					transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 				}
 				.personal-recommend-auto {
 					padding: 15px;

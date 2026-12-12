@@ -1,20 +1,20 @@
 /* 深色模式样式
 ------------------------------- */
 [data-theme='dark'] {
-	// 变量(自定义时，只需修改这里的值)
-	--next-bg-main: #1f1f1f;
+	// 变量：Ink 冷灰深色阶（与 tokens.scss 的 --og-ink-* 对齐）
+	--next-bg-main: #0f1219;
 	--next-color-white: #ffffff;
-	--next-color-disabled: #191919;
-	--next-color-bar: #dadada;
-	--next-color-primary: #303030;
-	--next-border-color: #424242;
-	--next-border-black: #333333;
-	--next-border-columns: #2a2a2a;
-	--next-color-seting: #505050;
-	--next-text-color-regular: #9b9da1;
-	--next-text-color-placeholder: #7a7a7a;
-	--next-color-hover: #3c3c3c;
-	--next-color-hover-rgba: rgba(0, 0, 0, 0.3);
+	--next-color-disabled: #141820;
+	--next-color-bar: #eef0f5;
+	--next-color-primary: #1a1e28;
+	--next-border-color: #232a36;
+	--next-border-black: #232a36;
+	--next-border-columns: #141820;
+	--next-color-seting: #232a36;
+	--next-text-color-regular: #a3a9b8;
+	--next-text-color-placeholder: #7a8296;
+	--next-color-hover: #232a36;
+	--next-color-hover-rgba: rgba(238, 240, 245, 0.08);
 
 	// root
 	--next-bg-main-color: var(--next-bg-main) !important;

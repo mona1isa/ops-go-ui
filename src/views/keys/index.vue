@@ -335,7 +335,7 @@ onMounted(() => {
         border-radius: 8px;
         background: var(--el-color-white);
         border: 1px solid var(--next-border-color-light);
-        transition: all 0.3s;
+        transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 
         &:hover {
             transform: translateY(-2px);
@@ -401,7 +401,7 @@ onMounted(() => {
         border-radius: 8px;
         border: 1px solid var(--next-border-color-light);
         overflow: hidden;
-        transition: all 0.3s;
+        transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 
         &:hover {
             transform: translateY(-3px);

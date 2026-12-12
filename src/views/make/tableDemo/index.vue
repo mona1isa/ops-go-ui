@@ -104,7 +104,7 @@ const onSearch = (data: EmptyObjectType) => {
 };
 // 删除当前项回调
 const onTableDelRow = (row: EmptyObjectType) => {
-	ElMessage.success(`删除${row.name}成功！`);
+	ElMessage.success(`已删除 ${row.name}`);
 	getTableData();
 };
 // 分页改变时回调

@@ -48,32 +48,32 @@ onMounted(() => {
 			height: 120px;
 			overflow: hidden;
 			display: flex;
-			transition: all 0.3s ease;
+			transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 			&:hover {
 				box-shadow: 0 2px 12px var(--next-color-dark-hover);
 				cursor: pointer;
-				transition: all 0.3s ease;
+				transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 				.iconfont-warp-value {
 					i {
 						color: var(--el-color-primary);
-						transition: all 0.3s ease;
+						transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 					}
 				}
 				.iconfont-warp-label {
 					color: var(--el-color-primary);
-					transition: all 0.3s ease;
+					transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 				}
 			}
 			.iconfont-warp-value {
 				i {
 					color: #606266;
 					font-size: 32px;
-					transition: all 0.3s ease;
+					transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 				}
 			}
 			.iconfont-warp-label {
 				color: #99a9bf;
-				transition: all 0.3s ease;
+				transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 			}
 		}
 	}

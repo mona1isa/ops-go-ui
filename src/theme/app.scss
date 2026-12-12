@@ -19,8 +19,8 @@
 
 :root {
 	--next-color-white: #ffffff;
-	--next-bg-main-color: #f8f8f8;
-	--next-bg-color: #f5f5ff;
+	--next-bg-main-color: var(--og-ink-050);
+	--next-bg-color: var(--og-ink-100);
 	--next-border-color-light: #f1f2f3;
 	--next-color-primary-lighter: #ecf5ff;
 	--next-color-success-lighter: #f0f9eb;
@@ -41,7 +41,7 @@ body,
 	padding: 0;
 	width: 100%;
 	height: 100%;
-	font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, SimSun, sans-serif;
+	font-family: var(--og-font-sans);
 	font-weight: 400;
 	-webkit-font-smoothing: antialiased;
 	-webkit-tap-highlight-color: transparent;
@@ -84,7 +84,7 @@ body,
 	width: 100%;
 	height: 100%;
 	.layout-pd {
-		padding: 15px !important;
+		padding: var(--og-space-4) !important;
 	}
 	.layout-flex {
 		display: flex;
@@ -93,7 +93,8 @@ body,
 	}
 	.layout-aside {
 		background: var(--next-bg-menuBar);
-		box-shadow: 2px 0 6px rgb(0 21 41 / 1%);
+		box-shadow: none;
+		border-right: 1px solid var(--og-hairline);
 		height: inherit;
 		position: relative;
 		z-index: 1;
@@ -138,11 +139,11 @@ body,
 			@extend .layout-flex;
 		}
 		&-view {
-			background: var(--el-color-white);
+			background: var(--og-ink-025);
 			width: 100%;
 			height: 100%;
-			border-radius: 4px;
-			border: 1px solid var(--el-border-color-light, #ebeef5);
+			border-radius: var(--og-radius-card);
+			border: 1px solid var(--og-hairline);
 			overflow: hidden;
 		}
 	}
@@ -168,8 +169,8 @@ body,
 	}
 	// pc端左侧导航样式
 	.layout-aside-pc-220 {
-		width: 220px !important;
-		transition: width 0.3s ease;
+		width: 240px !important;
+		transition: width var(--og-duration-base) var(--og-ease);
 	}
 	.layout-aside-pc-64 {
 		width: 64px !important;
@@ -185,17 +186,17 @@ body,
 	.layout-aside-mobile {
 		position: fixed;
 		top: 0;
-		left: -220px;
-		width: 220px;
+		left: -240px;
+		width: 240px;
 		z-index: 9999999;
 	}
 	.layout-aside-mobile-close {
-		left: -220px;
-		transition: all 0.3s cubic-bezier(0.39, 0.58, 0.57, 1);
+		left: -240px;
+		transition: transform var(--og-duration-base) var(--og-ease);
 	}
 	.layout-aside-mobile-open {
 		left: 0;
-		transition: all 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+		transition: transform var(--og-duration-base) var(--og-ease);
 	}
 	.layout-aside-mobile-mode {
 		position: fixed;

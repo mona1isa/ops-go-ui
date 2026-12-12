@@ -108,10 +108,10 @@ onMounted(() => {
 	height: 103px;
 	background: var(--el-text-color-secondary);
 	border-radius: 4px;
-	transition: all ease 0.3s;
+	transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 	&:hover {
 		box-shadow: 0 2px 12px 0 rgb(0 0 0 / 10%);
-		transition: all ease 0.3s;
+		transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 	}
 }
 .countup-card-item-box {
@@ -123,7 +123,7 @@ onMounted(() => {
 		i {
 			right: 0px !important;
 			bottom: 0px !important;
-			transition: all ease 0.3s;
+			transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 		}
 	}
 	i {
@@ -132,7 +132,7 @@ onMounted(() => {
 		bottom: -10px;
 		font-size: 70px;
 		transform: rotate(-30deg);
-		transition: all ease 0.3s;
+		transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 	}
 	.countup-card-item-flex {
 		padding: 0 20px;

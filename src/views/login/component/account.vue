@@ -53,7 +53,7 @@
 			</el-col>
 		</el-form-item>
 		<el-form-item class="login-animation4">
-			<el-button type="primary" class="login-content-submit" round v-waves @click="onSignIn" :loading="state.loading.signIn">
+			<el-button type="primary" class="login-content-submit" v-waves @click="onSignIn" :loading="state.loading.signIn">
 				<span>{{ $t('message.account.accountBtnText') }}</span>
 			</el-button>
 		</el-form-item>
@@ -80,7 +80,7 @@
 				</el-input>
 			</el-form-item>
 			<el-form-item class="login-animation3">
-				<el-button type="primary" class="login-content-submit" round v-waves @click="onMfaSignIn" :loading="mfa.loading">
+				<el-button type="primary" class="login-content-submit" v-waves @click="onMfaSignIn" :loading="mfa.loading">
 					<span>验证并登录</span>
 				</el-button>
 			</el-form-item>
@@ -313,82 +313,70 @@ const signInSuccess = (isNoPower: boolean | undefined, bindRequired = false) => 
 </script>
 
 <style scoped lang="scss">
+/* 安静的表单：实心输入框、单一强调按钮，去除逐项入场与渐变。 */
 .login-content-form {
 	:deep(.el-form-item__content) {
 		line-height: normal;
 	}
-	:deep(.el-input__wrapper),
-	:deep(.el-input__wrapper:hover),
-	:deep(.el-input__wrapper.is-focus) {
+	:deep(.el-form-item) {
+		margin-bottom: var(--og-space-4);
+	}
+	:deep(.el-input__wrapper) {
+		background: var(--og-ink-025);
+		border: 1px solid var(--og-hairline-strong);
+		border-radius: var(--og-radius-control);
 		box-shadow: none;
-		background-color: transparent;
-		padding: 0 4px;
+		padding: var(--og-space-1) var(--og-space-3);
+		transition: border-color var(--og-duration-fast) var(--og-ease);
+		&:hover {
+			border-color: var(--og-accent);
+		}
+		&.is-focus {
+			border-color: var(--og-accent);
+			box-shadow: 0 0 0 2px var(--og-accent-soft);
+		}
 	}
 	:deep(.el-input__inner) {
-		height: 34px;
-		font-size: 18px;
-		font-weight: 300;
-		color: #4a4f73;
+		height: 40px;
+		font-size: 14px;
+		font-weight: 400;
+		color: var(--og-text-primary);
 		&::placeholder {
-			color: #999;
-			font-weight: 300;
+			color: var(--og-text-muted);
 		}
 	}
 	:deep(.el-input__prefix),
 	:deep(.el-input__suffix) {
-		color: #999;
-	}
-	@for $i from 1 through 4 {
-		.login-animation#{$i} {
-			opacity: 0;
-			animation-name: error-num;
-			animation-duration: 0.5s;
-			animation-fill-mode: forwards;
-			animation-delay: calc($i/10) + s;
-		}
-	}
-	.login-animation1,
-	.login-animation2,
-	.login-animation3 {
-		margin-bottom: 0;
-		padding: 8px 0;
-		border-bottom: 2px solid #99999955;
-		&:focus-within {
-			border-bottom-color: #6065d9;
-		}
-	}
-	.login-animation3 {
-		.el-col {
-			padding: 0 !important;
-		}
+		color: var(--og-text-muted);
 	}
 	.login-mfa-title {
 		width: 100%;
 		font-size: 16px;
-		font-weight: 300;
-		color: #4a4f73;
-		letter-spacing: 1px;
+		font-weight: 500;
+		color: var(--og-text-primary);
 	}
 	.login-mfa-links {
 		display: flex;
 		justify-content: space-between;
-		padding: 0 4px;
+		padding: 0 var(--og-space-1);
 		font-size: 13px;
 	}
 	.login-content-password {
 		display: inline-block;
 		width: 20px;
 		cursor: pointer;
+		transition: color var(--og-duration-fast) var(--og-ease);
 		&:hover {
-			color: #6065d9;
+			color: var(--og-accent);
 		}
 	}
 	.login-content-code {
 		width: 100%;
-		height: auto;
+		height: 40px;
 		padding: 0;
-		border: none;
-		background-color: transparent;
+		border: 1px solid var(--og-hairline-strong);
+		border-radius: var(--og-radius-control);
+		background-color: var(--og-ink-100);
 		--el-button-bg-color: transparent;
 		--el-button-border-color: transparent;
 		--el-button-hover-bg-color: transparent;
@@ -397,35 +385,38 @@ const signInSuccess = (isNoPower: boolean | undefined, bindRequired = false) => 
 		--el-button-focus-border-color: transparent;
 		.login-content-code-img {
 			max-width: 100%;
-			height: auto;
-			border-radius: 4px;
+			height: 38px;
+			border-radius: var(--og-radius-control);
 			display: block;
+			margin: auto;
 		}
 	}
 	.login-content-submit {
 		display: block;
-		width: 140px;
-		height: 42px;
-		margin: 32px auto 0;
+		width: 100%;
+		height: 44px;
+		margin: var(--og-space-6) 0 0;
 		padding: 0;
 		border: none;
-		border-radius: 50px;
-		background-color: transparent;
-		background-image: linear-gradient(to right, #6065d9, #17d7fa);
-		box-shadow: 0 8px 20px rgba(96, 101, 217, 0.25);
-		color: #fff;
-		font-size: 18px;
-		font-weight: 300;
-		letter-spacing: 2px;
-		--el-button-bg-color: transparent;
-		--el-button-border-color: transparent;
-		--el-button-hover-bg-color: transparent;
-		--el-button-text-color: #fff;
-		--el-button-hover-text-color: #fff;
+		border-radius: var(--og-radius-control);
+		background: var(--og-accent);
+		color: var(--og-accent-on);
+		font-size: 15px;
+		font-weight: 500;
+		transition: background var(--og-duration-fast) var(--og-ease), transform var(--og-duration-fast) var(--og-ease);
+		--el-button-bg-color: var(--og-accent);
+		--el-button-border-color: var(--og-accent);
+		--el-button-hover-bg-color: var(--og-accent-hover);
+		--el-button-hover-border-color: var(--og-accent-hover);
+		--el-button-text-color: var(--og-accent-on);
+		--el-button-hover-text-color: var(--og-accent-on);
 		&:hover,
 		&:focus {
-			background-image: linear-gradient(to right, #4f54c9, #0fc4e8);
-			color: #fff;
+			background: var(--og-accent-hover);
+		}
+		&:active {
+			transform: scale(0.99);
+			background: var(--og-accent-active);
 		}
 	}
 }

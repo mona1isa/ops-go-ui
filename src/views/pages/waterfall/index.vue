@@ -37,7 +37,7 @@
 			width: 100%;
 			background: var(--el-color-primary);
 			color: var(--el-color-white);
-			transition: all 0.3s ease;
+			transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 			border-radius: 3px;
 			&:nth-of-type(3n + 1) {
 				grid-row: auto / span 5;
@@ -50,7 +50,7 @@
 			}
 			&:hover {
 				box-shadow: 0 2px 12px 0 rgb(0 0 0 / 10%);
-				transition: all 0.3s ease;
+				transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 				cursor: pointer;
 			}
 		}
@@ -65,11 +65,11 @@
 			height: 100%;
 			background: var(--el-color-primary);
 			color: var(--el-color-white);
-			transition: all 0.3s ease;
+			transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 			border-radius: 3px;
 			&:hover {
 				box-shadow: 0 2px 12px 0 rgb(0 0 0 / 10%);
-				transition: all 0.3s ease;
+				transition: color var(--og-duration-base) var(--og-ease), background-color var(--og-duration-base) var(--og-ease), border-color var(--og-duration-base) var(--og-ease), opacity var(--og-duration-base) var(--og-ease), transform var(--og-duration-base) var(--og-ease);
 				cursor: pointer;
 			}
 		}
