@@ -121,7 +121,24 @@ npm run dev
 npm run build
 ```
 
-构建产物将输出到 `dist` 目录。
+构建产物将输出到 `dist` 目录（不会自动发布）。
+
+发布到 Web 根目录（默认 `/var/www/ops/web`，可用 `WEB_ROOT` 覆盖）：
+
+```bash
+npm run deploy:web
+# 或指定构建 mode
+bash scripts/deploy-web.sh --mode development
+WEB_ROOT=/data/ops/web bash scripts/deploy-web.sh
+```
+
+### 6. 运行冒烟测试
+
+```bash
+npm test
+```
+
+使用 vitest + @vue/test-utils + jsdom，用例位于 `tests/`，覆盖登录、主机列表、监控告警规则与 SSH 终端主链路；接口通过 mock `@/utils/request` 拦截，不依赖后端。
 
 ---
 

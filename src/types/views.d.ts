@@ -30,34 +30,6 @@ declare type PersonalState = {
 	};
 };
 
-/**
- * views visualizing
- */
-declare type Demo2State<T = any> = {
-	time: {
-		txt: string;
-		fun: number;
-	};
-	dropdownList: T[];
-	dropdownActive: string;
-	skyList: T[];
-	dBtnList: T[];
-	chartData4Index: number;
-	dBtnActive: number;
-	earth3DBtnList: T[];
-	chartData4List: T[];
-	myCharts: T[];
-};
-
-/**
- * views params
- */
-declare type ParamsState = {
-	value: string;
-	tagsViewName: string;
-	tagsViewNameIsI18n: boolean;
-};
-
 declare type RowLogType = {
 	id: number;
 	method: string;
@@ -168,204 +140,6 @@ interface SysDeptTableType extends TableType {
 declare interface SysDeptState {
 	tableData: SysDeptTableType;
 }
-
-// dic
-type ListType = {
-	id: number;
-	label: string;
-	value: string;
-};
-
-declare interface RowDicType {
-	dicName: string;
-	fieldName: string;
-	describe: string;
-	status: boolean;
-	createTime: string;
-	list: ListType[];
-}
-
-interface SysDicTableType extends TableType {
-	data: RowDicType[];
-}
-
-declare interface SysDicState {
-	tableData: SysDicTableType;
-}
-
-/**
- * views pages
- */
-//  filtering
-declare type FilteringChilType = {
-	id: number | string;
-	label: string;
-	active: boolean;
-};
-
-declare type FilterListType = {
-	img: string;
-	title: string;
-	evaluate: string;
-	collection: string;
-	price: string;
-	monSales: string;
-	id: number | string;
-	loading?: boolean;
-};
-
-declare type FilteringRowType = {
-	title: string;
-	isMore: boolean;
-	isShowMore: boolean;
-	id: number | string;
-	children: FilteringChilType[];
-};
-
-// tableRules
-declare type TableRulesHeaderType = {
-	prop: string;
-	width: string | number;
-	label: string;
-	isRequired?: boolean;
-	isTooltip?: boolean;
-	type: string;
-};
-
-declare type TableRulesState = {
-	tableData: {
-		data: EmptyObjectType[];
-		header: TableRulesHeaderType[];
-		option: SelectOptionType[];
-	};
-};
-
-declare type TableRulesOneProps = {
-	name: string;
-	email: string;
-	autograph: string;
-	occupation: string;
-};
-
-// tree
-declare type RowTreeType = {
-	id: number;
-	label: string;
-	label1: string;
-	label2: string;
-	isShow: boolean;
-	children?: RowTreeType[];
-};
-
-// workflow index
-declare type NodeListState = {
-	id: string | number;
-	nodeId: string | undefined;
-	class: HTMLElement | string;
-	left: number | string;
-	top: number | string;
-	icon: string;
-	name: string;
-};
-
-declare type LineListState = {
-	sourceId: string;
-	targetId: string;
-	label: string;
-};
-
-declare type XyState = {
-	x: string | number;
-	y: string | number;
-};
-
-declare type WorkflowState<T = any> = {
-	leftNavList: T[];
-	dropdownNode: XyState;
-	dropdownLine: XyState;
-	isShow: boolean;
-	jsPlumb: T;
-	jsPlumbNodeIndex: null | number;
-	jsplumbDefaults: T;
-	jsplumbMakeSource: T;
-	jsplumbMakeTarget: T;
-	jsplumbConnect: T;
-	jsplumbData: {
-		nodeList: NodeListState[];
-		lineList: LineListState[];
-	};
-};
-
-// workflow drawer
-declare type WorkflowDrawerNodeState<T = any> = {
-	node: { [key: string]: T };
-	nodeRules: T;
-	form: T;
-	tabsActive: string;
-	loading: {
-		extend: boolean;
-	};
-};
-
-declare type WorkflowDrawerLabelType = {
-	type: string;
-	label: string;
-};
-
-declare type WorkflowDrawerState<T = any> = {
-	isOpen: boolean;
-	nodeData: {
-		type: string;
-	};
-	jsplumbConn: T;
-};
-
-/**
- * views make
- */
-// tableDemo
-declare type TableDemoPageType = {
-	pageNum: number;
-	pageSize: number;
-};
-
-declare type TableHeaderType = {
-	key: string;
-	width: string;
-	title: string;
-	type: string | number;
-	colWidth: string;
-	width?: string | number;
-	height?: string | number;
-	isCheck: boolean;
-};
-
-declare type TableSearchType = {
-	label: string;
-	prop: string;
-	placeholder: string;
-	required: boolean;
-	type: string;
-	options?: SelectOptionType[];
-};
-
-declare type TableDemoState = {
-	tableData: {
-		data: EmptyObjectType[];
-		header: TableHeaderType[];
-		config: {
-			total: number;
-			loading: boolean;
-			isBorder: boolean;
-			isSelection: boolean;
-			isSerialNo: boolean;
-			isOperate: boolean;
-		};
-		search: TableSearchType[];
-		param: EmptyObjectType;
-		printName: string;
-	};
-};
 
 // instance
 declare type RowInstanceType <T = any> = {
@@ -1160,3 +934,584 @@ declare type AuditOverviewType = {
 	sensitiveOps: LogTopItemType[];
 	slowApis: AuditSlowApiType[];
 };
+
+/**
+ * views ticket
+ */
+declare type RowTicketTypeItem = {
+	id: number;
+	code: string;
+	name: string;
+	description: string;
+	icon: string;
+	needExecute: string;
+	allowSelfApprove: string;
+	executor: string;
+	execConfig: string;
+	slaHours: number;
+	flowId: number;
+	flowName: string;
+	sort: number;
+	enabled: string;
+	builtin: string;
+	remark: string;
+	createdAt: string;
+	updatedAt: string;
+};
+
+declare type TicketTypeOptionType = {
+	id: number;
+	code: string;
+	name: string;
+	needExecute: string;
+	allowSelfApprove: string;
+	slaHours: number;
+	flowId: number;
+	flowName: string;
+};
+
+declare type TicketFlowNodeType = {
+	id: number;
+	seq: number;
+	name: string;
+	approverType: string;
+	approverIds: number[];
+	approverNames: string[];
+	approveMode: string;
+};
+
+declare type RowTicketFlowType = {
+	id: number;
+	name: string;
+	description: string;
+	enabled: string;
+	nodes: TicketFlowNodeType[];
+	createdAt: string;
+	updatedAt: string;
+};
+
+declare type TicketFlowOptionType = {
+	id: number;
+	name: string;
+};
+
+declare type RowTicketItemType = {
+	id: number;
+	ticketNo: string;
+	typeId: number;
+	typeName: string;
+	title: string;
+	priority: string;
+	status: string;
+	applicantId: number;
+	applicantName: string;
+	currentNodeId: number;
+	currentNodeSeq: number;
+	currentNodeName: string;
+	round: number;
+	flowName: string;
+	submittedAt: string | null;
+	approvedAt: string | null;
+	execStartedAt: string | null;
+	completedAt: string | null;
+	dueAt: string | null;
+	overdue: boolean;
+	overdueCompleted: boolean;
+	needExecute: string;
+	allowSelfApprove: string;
+	createdAt: string;
+	updatedAt: string;
+};
+
+declare type TicketNodeInfoType = {
+	id: number;
+	round: number;
+	seq: number;
+	name: string;
+	status: string;
+	approveMode: string;
+	approverType: string;
+	approverIds: number[];
+	approverNames: string[];
+	approverId: number;
+	approverName: string;
+	comment: string;
+	actedAt: string | null;
+};
+
+declare type TicketTimelineItemType = {
+	kind: string;
+	id?: number;
+	action?: string;
+	fromStatus?: string;
+	toStatus?: string;
+	nodeName?: string;
+	operatorId?: number;
+	operatorName?: string;
+	comment?: string;
+	userId?: number;
+	userName?: string;
+	content?: string;
+	createdAt: string;
+};
+
+declare type TicketActionsType = {
+	canEdit: boolean;
+	canDelete: boolean;
+	canSubmit: boolean;
+	canWithdraw: boolean;
+	canCancel: boolean;
+	canApprove: boolean;
+	canReject: boolean;
+	canStartExecute: boolean;
+	canComplete: boolean;
+	canClose: boolean;
+	canComment: boolean;
+	canDeleteComment: boolean;
+};
+
+declare type TicketDetailType = RowTicketItemType & {
+	content: string;
+	extra: string;
+	remark: string;
+	result: string;
+	bizType: string;
+	bizId: string;
+	slaHours: number;
+	needExecute: string;
+	allowSelfApprove: string;
+	closedAt: string | null;
+	cancelledAt: string | null;
+	currentNode: TicketNodeInfoType | null;
+	nodes: TicketNodeInfoType[];
+	timeline: TicketTimelineItemType[];
+	timelineTruncated: boolean;
+	actions: TicketActionsType;
+};
+
+declare type TicketStatusCountType = {
+	status: string;
+	count: number;
+};
+
+declare type TicketTypeStatType = {
+	typeId: number;
+	typeName: string;
+	count: number;
+	overdueCount: number;
+	avgApproveHours: number;
+	avgHandleHours: number;
+};
+
+declare type TicketStatsOverviewType = {
+	total: number;
+	openCount: number;
+	completedCount: number;
+	rejectedCount: number;
+	cancelledCount: number;
+	closedCount: number;
+	overdueOpenCount: number;
+	overdueCompletedCount: number;
+	avgApproveHours: number;
+	avgHandleHours: number;
+	byStatus: TicketStatusCountType[];
+	byType: TicketTypeStatType[];
+};
+
+declare type TicketStatsTrendType = {
+	days: string[];
+	created: number[];
+	completed: number[];
+};
+
+declare interface TicketTypeTableType extends TableType {
+	data: RowTicketTypeItem[];
+}
+
+declare interface TicketFlowTableType extends TableType {
+	data: RowTicketFlowType[];
+}
+
+declare interface TicketListTableType extends TableType {
+	data: RowTicketItemType[];
+}
+
+/**
+ * views config
+ */
+declare type ConfigTargetHostType = {
+	id: number;
+	name: string;
+	ip: string;
+	os: string;
+	groupIds: number[];
+};
+
+declare type ConfigTargetGroupType = {
+	id: number;
+	name: string;
+	parentId: number;
+};
+
+declare type ConfigTargetOptionsType = {
+	hosts: ConfigTargetHostType[];
+	groups: ConfigTargetGroupType[];
+};
+
+declare type ConfigHostOptionType = ConfigTargetHostType;
+
+declare type ConfigAnsibleStatusType = {
+	available: boolean;
+	binaryPath: string;
+	version: string;
+	message: string;
+	checkedAt: string;
+};
+
+declare type RowConfigTemplateType = {
+	id: number;
+	name: string;
+	category: string;
+	description: string;
+	enabled: string;
+	publishedVersionId: number;
+	publishedVersionNo: number;
+	publishedAt: string | null;
+	publishedBy: string;
+	versionCount: number;
+	updatedAt: string;
+};
+
+declare type ConfigVariableDefType = {
+	name: string;
+	type: string;
+	required: boolean;
+	sensitive: boolean;
+	defaultValue: string;
+	description: string;
+};
+
+declare type ConfigTemplateVersionType = {
+	id: number;
+	versionNo: number;
+	content: string;
+	variableDefs: string | ConfigVariableDefType[];
+	remark: string;
+	createdBy: string;
+	createdAt: string;
+};
+
+declare type ConfigTemplateDetailType = {
+	template: RowConfigTemplateType;
+	version: ConfigTemplateVersionType | null;
+	latestVersionNo: number;
+	publishedVersionId: number;
+};
+
+declare type ConfigVersionItemType = {
+	id: number;
+	versionNo: number;
+	remark: string;
+	createdBy: string;
+	createdAt: string;
+	published: boolean | string;
+};
+
+declare type ConfigVersionDiffVariableType = {
+	name: string;
+	change: string;
+	from: any;
+	to: any;
+};
+
+declare type ConfigVersionDiffType = {
+	from: { versionId: number; versionNo: number };
+	to: { versionId: number; versionNo: number };
+	content: { unified: string; added: number; removed: number; changed: number };
+	variables: ConfigVersionDiffVariableType[];
+};
+
+declare type ConfigRenderVariableType = {
+	name: string;
+	type?: string;
+	required?: boolean;
+	sensitive: boolean;
+	source: string;
+	value: string;
+	defaultValue?: string;
+	used?: boolean;
+};
+
+declare type ConfigRenderPreviewType = {
+	rendered: string;
+	masked: boolean;
+	variables: ConfigRenderVariableType[];
+	errors: string[];
+	warnings: string[];
+};
+
+declare type RowConfigVarSetType = {
+	id: number;
+	name: string;
+	description: string;
+	enabled: string;
+	varCount: number;
+	sensitiveCount: number;
+	updatedAt: string;
+};
+
+declare type ConfigVarSetVarType = {
+	name: string;
+	value: string;
+	sensitive: boolean;
+	hasValue?: boolean;
+};
+
+declare type ConfigVarSetDetailType = {
+	id: number;
+	name: string;
+	description: string;
+	enabled: string;
+	vars: ConfigVarSetVarType[];
+};
+
+declare type ConfigVarSetOptionType = {
+	id: number;
+	name: string;
+	varNames: string[];
+};
+
+declare type RowConfigBindingType = {
+	id: number;
+	name: string;
+	templateId: number;
+	templateName: string;
+	varSetId: number;
+	varSetName: string;
+	targetType: string;
+	targetCount: number;
+	remotePath: string;
+	validateCmd: string;
+	reloadCmd: string;
+	useSudo: string;
+	enabled: string;
+	updatedAt: string;
+	backupEnabled?: string;
+	templateVersionNo?: number;
+};
+
+declare type ConfigBindingDetailType = {
+	id: number;
+	name: string;
+	templateId: number;
+	templateName: string;
+	varSetId: number;
+	varSetName: string;
+	targetType: string;
+	targetIds?: string;
+	targetCount?: number;
+	remotePath: string;
+	fileMode: string;
+	fileOwner: string;
+	fileGroup: string;
+	useSudo: string;
+	backupEnabled: string;
+	backupKeep: number;
+	validateCmd: string;
+	reloadCmd: string;
+	timeout: number;
+	description: string;
+	enabled: string;
+	updatedAt?: string;
+	targets: { type: string; id: number; name: string; ip?: string }[];
+	targetHosts: { id: number; name: string; ip: string }[];
+};
+
+declare type ConfigDeployCommandType = {
+	step: string;
+	title: string;
+	command: string;
+};
+
+declare type ConfigDeployPreviewHostType = {
+	instanceId: number;
+	instanceName: string;
+	instanceIp: string;
+	keyId: number;
+	keyName: string;
+	renderedPreview: string;
+	varsSnapshot: ConfigRenderVariableType[] | string;
+	commandsPreview: ConfigDeployCommandType[] | string;
+};
+
+declare type ConfigDeployPreviewType = {
+	taskId: number;
+	hosts: ConfigDeployPreviewHostType[];
+	vars: ConfigRenderVariableType[];
+};
+
+declare type RowConfigDeployTaskType = {
+	id: number;
+	taskNo: string;
+	action: string;
+	sourceTaskId: number;
+	bindingId: number;
+	templateId: number;
+	templateName: string;
+	templateVersionNo: number;
+	status: string;
+	totalHosts: number;
+	successHosts: number;
+	failHosts: number;
+	rollbackStarted: string;
+	ticketId: number;
+	operatorName: string;
+	createdAt: string;
+	startedAt: string | null;
+	finishedAt: string | null;
+};
+
+declare type ConfigDeployHostType = {
+	instanceId: number;
+	instanceName: string;
+	instanceIp: string;
+	port: number;
+	keyName: string;
+	status: string;
+	stage: string;
+	renderedPreview: string;
+	commandsPreview: ConfigDeployCommandType[] | string;
+	varsSnapshot: ConfigRenderVariableType[] | string;
+	backupPath: string;
+	hadOriginal: string;
+	rolledBack: string;
+	rollbackError: string;
+	error: string;
+	output: string;
+	durationMs: number;
+	startedAt: string | null;
+	finishedAt: string | null;
+};
+
+declare type ConfigDeployDetailType = RowConfigDeployTaskType & {
+	specSnapshot: string | Record<string, any>;
+	varsSnapshot: ConfigRenderVariableType[] | string;
+	error: string;
+	hosts: ConfigDeployHostType[];
+};
+
+declare type RowAnsiblePlaybookType = {
+	id: number;
+	name: string;
+	description: string;
+	enabled: string;
+	publishedVersionId: number;
+	publishedVersionNo: number;
+	publishedAt: string | null;
+	publishedBy: string;
+	versionCount: number;
+	updatedAt: string;
+};
+
+declare type AnsibleTemplateVersionType = {
+	id: number;
+	versionNo: number;
+	content: string;
+	defaultVars: string | Record<string, any>;
+	remark: string;
+	createdBy: string;
+	createdAt: string;
+};
+
+declare type AnsibleDetailType = {
+	playbook: RowAnsiblePlaybookType;
+	version: AnsibleTemplateVersionType | null;
+	latestVersionNo: number;
+	publishedVersionId: number;
+};
+
+declare type AnsibleExecutePreviewType = {
+	ansibleAvailable: boolean;
+	binaryPath: string;
+	version: string;
+	command: string;
+	playbook: { versionId: number; versionNo: number; contentHash: string };
+	playbookContent: string;
+	inventory: { instanceId: number; alias: string; name: string; ip: string; port: number; user: string; authType: string }[];
+	vars: ConfigRenderVariableType[];
+	checkMode: boolean;
+	warnings: string[];
+};
+
+declare type RowAnsibleRunType = {
+	id: number;
+	runNo: string;
+	playbookId: number;
+	playbookName: string;
+	versionNo: number;
+	checkMode: string;
+	targetCount: number;
+	varSetId: number;
+	timeout: number;
+	status: string;
+	exitCode: number;
+	outputTruncated: string;
+	ticketId: number;
+	operatorName: string;
+	startedAt: string | null;
+	finishedAt: string | null;
+	createdAt: string;
+};
+
+declare type AnsibleRunHostSummaryType = {
+	host: string;
+	ok: number;
+	changed: number;
+	unreachable: number;
+	failed: number;
+	skipped: number;
+};
+
+declare type AnsibleRunTargetType = {
+	type: string;
+	id: number;
+	name: string;
+	ip?: string;
+};
+
+declare type AnsibleRunDetailType = RowAnsibleRunType & {
+	playbookVersionId: number;
+	targetType: string;
+	targetIds: string;
+	extraVars: string | Record<string, any>;
+	varsSnapshot: string | ConfigRenderVariableType[];
+	output: string;
+	hostSummary: string | AnsibleRunHostSummaryType[];
+	error: string;
+	operatorId: number;
+	targetSummary: AnsibleRunTargetType[];
+};
+
+declare interface ConfigTemplateTableType extends TableType {
+	data: RowConfigTemplateType[];
+}
+
+declare interface ConfigVarSetTableType extends TableType {
+	data: RowConfigVarSetType[];
+}
+
+declare interface ConfigBindingTableType extends TableType {
+	data: RowConfigBindingType[];
+}
+
+declare interface ConfigDeployTableType extends TableType {
+	data: RowConfigDeployTaskType[];
+}
+
+declare interface ConfigAnsibleTableType extends TableType {
+	data: RowAnsiblePlaybookType[];
+}
+
+declare interface ConfigAnsibleRunTableType extends TableType {
+	data: RowAnsibleRunType[];
+}
