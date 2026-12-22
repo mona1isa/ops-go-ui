@@ -45,10 +45,11 @@
 						<template #default="scope">
 							<div>{{ scope.row.templateName || '—' }}</div>
 							<div v-if="templateVersionOf(scope.row)" class="cell-sub">
-								<el-tag v-if="templateVersionOf(scope.row)!.publishedVersionId" type="success" size="small" effect="plain">
+								<el-tag v-if="templateVersionOf(scope.row)!.publishedVersionId" :type="templateVersionOf(scope.row)!.enabled === '0' ? 'info' : 'success'" size="small" effect="plain">
 									v{{ templateVersionOf(scope.row)!.publishedVersionNo }}
 								</el-tag>
-								<el-tag v-else type="warning" size="small" effect="plain">未发布版本</el-tag>
+								<el-tag v-if="templateVersionOf(scope.row)!.publishedVersionId && templateVersionOf(scope.row)!.enabled === '0'" type="danger" size="small" effect="plain" class="ml5">已停用</el-tag>
+								<el-tag v-else-if="!templateVersionOf(scope.row)!.publishedVersionId" type="warning" size="small" effect="plain">未发布版本</el-tag>
 							</div>
 						</template>
 					</el-table-column>
@@ -345,10 +346,20 @@ const selectedTemplate = computed(() => formTemplateOptions.value.find((item) =>
 
 const templateVersionOf = (row: RowConfigBindingType) => {
 	if (row.templateVersionNo !== undefined) {
-		return { publishedVersionId: row.templateVersionNo || 0, publishedVersionNo: row.templateVersionNo || 0 };
+		return {
+			publishedVersionId: row.templateVersionNo || 0,
+			publishedVersionNo: row.templateVersionNo || 0,
+			enabled: row.templateEnabled ?? '1',
+		};
 	}
 	const option = templateOptions.value.find((item) => item.id === row.templateId);
-	return option ? { publishedVersionId: option.publishedVersionId || 0, publishedVersionNo: option.publishedVersionNo || 0 } : null;
+	return option
+		? {
+				publishedVersionId: option.publishedVersionId || 0,
+				publishedVersionNo: option.publishedVersionNo || 0,
+				enabled: option.enabled ?? '1',
+			}
+		: null;
 };
 
 const buildQuery = () => {
@@ -468,13 +479,14 @@ const onOpenEdit = async (row: RowConfigBindingType) => {
 				enabled: d.enabled === '0' ? '0' : '1',
 			};
 			if (d.templateId && !formTemplateOptions.value.some((item) => item.id === d.templateId)) {
+				const tplInfo = templateVersionOf(row);
 				formTemplateOptions.value.push({
 					id: d.templateId,
 					name: d.templateName || `#${d.templateId}`,
-					publishedVersionId: row.templateVersionNo || 0,
-					publishedVersionNo: row.templateVersionNo || 0,
-					enabled: '1',
-					disabled: false,
+					publishedVersionId: tplInfo?.publishedVersionId || 0,
+					publishedVersionNo: tplInfo?.publishedVersionNo || 0,
+					enabled: tplInfo?.enabled || '1',
+					disabled: tplInfo?.enabled === '0',
 				});
 			}
 			if (d.varSetId && !formVarSetOptions.value.some((item) => item.id === d.varSetId)) {

@@ -91,6 +91,10 @@
                 <el-icon><ele-Refresh /></el-icon>
                 重置
             </el-button>
+            <el-button type="warning" class="ml10" @click="onOpenCommandSearch">
+                <el-icon><ele-Search /></el-icon>
+                命令检索
+            </el-button>
         </div>
 
         <!-- 录像卡片列表 -->
@@ -188,6 +192,31 @@
             :record-id="state.selectedRecordId"
             @close="handleClosePlayback"
         />
+
+        <!-- 录像命令检索 -->
+        <el-dialog v-model="cmdSearch.visible" title="录像命令检索" width="860px">
+            <el-form inline>
+                <el-form-item label="命令关键字">
+                    <el-input v-model="cmdSearch.keyword" placeholder="如 rm、kubectl、secret" clearable style="width: 260px" @keyup.enter="onSearchCommands" />
+                </el-form-item>
+                <el-form-item>
+                    <el-button type="primary" :loading="cmdSearch.loading" @click="onSearchCommands">检索</el-button>
+                </el-form-item>
+            </el-form>
+            <el-alert type="info" :closable="false" show-icon class="mb10"
+                title="在所有已完成会话的录像中检索用户输入的命令；仅匹配录像中回显的输入，敏感命令请以审计为准。" />
+            <el-table :data="cmdSearch.rows" v-loading="cmdSearch.loading" size="small" border style="width: 100%" max-height="440">
+                <el-table-column prop="sessionId" label="会话ID" width="180" show-overflow-tooltip />
+                <el-table-column prop="at" label="时间" width="170">
+                    <template #default="scope">{{ scope.row.at ? formatTime(scope.row.at) : '—' }}</template>
+                </el-table-column>
+                <el-table-column prop="command" label="命令" min-width="260" show-overflow-tooltip />
+            </el-table>
+            <template #footer>
+                <span class="muted">共 {{ cmdSearch.rows.length }} 条</span>
+                <el-button class="ml10" @click="cmdSearch.visible = false">关闭</el-button>
+            </template>
+        </el-dialog>
     </div>
 </template>
 
@@ -220,6 +249,40 @@ const state = reactive({
         averageDuration: 0,
     },
 });
+
+// 录像命令检索
+const cmdSearch = reactive({
+    visible: false,
+    keyword: '',
+    loading: false,
+    rows: [] as any[],
+});
+
+const onOpenCommandSearch = () => {
+    cmdSearch.visible = true;
+    cmdSearch.rows = [];
+};
+
+const onSearchCommands = async () => {
+    if (!cmdSearch.keyword.trim()) {
+        ElMessage.warning('请输入命令关键字');
+        return;
+    }
+    cmdSearch.loading = true;
+    try {
+        const params: Record<string, any> = { keyword: cmdSearch.keyword.trim() };
+        if (state.dateRange && state.dateRange.length === 2) {
+            params.startTime = state.dateRange[0];
+            params.endTime = state.dateRange[1];
+        }
+        const res = await recordApi.searchCommands(params);
+        if (res && res.code === 200) cmdSearch.rows = res.data?.list || [];
+    } catch (error) {
+        console.error('命令检索失败', error);
+    } finally {
+        cmdSearch.loading = false;
+    }
+};
 
 // 获取统计数据
 const getStatistics = async () => {

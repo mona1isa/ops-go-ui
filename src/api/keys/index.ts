@@ -16,6 +16,14 @@ export function useKeyApi() {
                 data,
             });
         },
+        // 批量绑定主机到凭证（主机列表多选后使用）
+        batchBindInstances: (data: { keyId: number; instanceIds: number[] }) => {
+            return request({
+                url: '/api/instance/key/bind-instances',
+                method: 'post',
+                data,
+            });
+        },
         addKey: (data: object) => {
             return request({
                 url: '/api/keys/add',

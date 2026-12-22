@@ -64,6 +64,15 @@ export function useTerminalRecordApi() {
             });
         },
 
+        // 录像命令级检索
+        searchCommands: (params: object) => {
+            return request({
+                url: '/api/session-record/search-commands',
+                method: 'get',
+                params,
+            });
+        },
+
         // 获取统计数据
         getStatistics: (userId?: number) => {
             return request({

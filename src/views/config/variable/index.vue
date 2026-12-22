@@ -342,9 +342,11 @@ const onAddVar = () => {
 };
 
 const onVarSensitiveChange = (row: VarFormRow) => {
-	// 敏感开关变化后必须重新输入新值，避免把非敏感明文带入敏感项或把密文当作新值
+	// 敏感开关变化后必须重新输入新值，避免把非敏感明文带入敏感项或把密文当作新值。
+	// 两个方向都要重置 hasValue：非敏感→敏感时若沿用原 hasValue=true，占位会提示
+	// 「已设置，留空不修改」，但留空保存实际会清空值，语义不一致。
 	row.value = '';
-	if (!row.sensitive) row.hasValue = false;
+	row.hasValue = false;
 };
 
 const validateForm = (): boolean => {

@@ -1298,6 +1298,7 @@ declare type RowConfigBindingType = {
 	updatedAt: string;
 	backupEnabled?: string;
 	templateVersionNo?: number;
+	templateEnabled?: string;
 };
 
 declare type ConfigBindingDetailType = {
@@ -1482,6 +1483,7 @@ declare type AnsibleRunTargetType = {
 declare type AnsibleRunDetailType = RowAnsibleRunType & {
 	playbookVersionId: number;
 	targetType: string;
+	targetCount: number;
 	targetIds: string;
 	extraVars: string | Record<string, any>;
 	varsSnapshot: string | ConfigRenderVariableType[];

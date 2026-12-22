@@ -40,6 +40,14 @@
                     </el-icon>
                     批量导入
                 </el-button>
+                <el-button size="default" plain type="success" class="ml10" :disabled="selectedHostIds.length === 0" @click="onOpenBatchGroup">
+                    批量调整分组
+                    <el-tag v-if="selectedHostIds.length > 0" type="success" size="small" effect="dark" round class="ml5">{{ selectedHostIds.length }}</el-tag>
+                </el-button>
+                <el-button size="default" plain type="primary" class="ml10" :disabled="selectedHostIds.length === 0" @click="onOpenBatchKey">
+                    批量绑定凭证
+                    <el-tag v-if="selectedHostIds.length > 0" type="primary" size="small" effect="dark" round class="ml5">{{ selectedHostIds.length }}</el-tag>
+                </el-button>
                 <el-button size="default" plain type="danger" class="ml10" :disabled="selectedHostIds.length === 0" :loading="batchDeleting" @click="onBatchDel">
                     <el-icon>
                         <ele-Delete />
@@ -175,12 +183,50 @@
                 <el-button type="primary" @click="saveScanHosts" :disabled="selectedScanHosts.length === 0">确定保存</el-button>
             </template>
         </el-dialog>
+
+        <!-- 批量调整分组 -->
+        <el-dialog v-model="batchGroupVisible" title="批量调整分组" width="440px">
+            <div class="mb8 muted">已选择 {{ selectedHostIds.length }} 台主机</div>
+            <el-form label-width="80px">
+                <el-form-item label="目标分组">
+                    <el-select v-model="batchGroupId" filterable placeholder="请选择分组" style="width: 100%">
+                        <el-option v-for="g in flatGroups" :key="g.id" :label="g.label" :value="g.id" />
+                    </el-select>
+                </el-form-item>
+                <el-form-item label="操作">
+                    <el-radio-group v-model="batchGroupOps">
+                        <el-radio value="add">加入分组</el-radio>
+                        <el-radio value="remove">移出分组</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="batchGroupVisible = false">取消</el-button>
+                <el-button type="primary" :loading="batchGroupSaving" :disabled="!batchGroupId" @click="onBatchGroupSave">确定</el-button>
+            </template>
+        </el-dialog>
+
+        <!-- 批量绑定凭证 -->
+        <el-dialog v-model="batchKeyVisible" title="批量绑定凭证" width="440px">
+            <div class="mb8 muted">已选择 {{ selectedHostIds.length }} 台主机</div>
+            <el-form label-width="80px">
+                <el-form-item label="凭证">
+                    <el-select v-model="batchKeyId" filterable placeholder="请选择凭证" style="width: 100%">
+                        <el-option v-for="k in keyOptions" :key="k.id" :label="k.name" :value="k.id" />
+                    </el-select>
+                </el-form-item>
+            </el-form>
+            <template #footer>
+                <el-button @click="batchKeyVisible = false">取消</el-button>
+                <el-button type="primary" :loading="batchKeySaving" :disabled="!batchKeyId" @click="onBatchKeySave">确定</el-button>
+            </template>
+        </el-dialog>
         </div>
     </div>
 </template>
 
 <script setup lang="ts" name="instanceIndex">
-import { defineAsyncComponent, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, defineAsyncComponent, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useInstanceApi } from '/@/api/instance';
 import { InstanceStatusItem, InstanceState, RowInstanceType } from '/@/types/views';
@@ -231,6 +277,89 @@ const instanceTableRef = ref();
 const selectedHosts = ref<RowInstanceType[]>([]);
 const selectedHostIds = ref<number[]>([]);
 const batchDeleting = ref(false);
+
+// 批量调整分组 / 批量绑定凭证
+const batchGroupVisible = ref(false);
+const batchGroupId = ref<number | undefined>(undefined);
+const batchGroupOps = ref<'add' | 'remove'>('add');
+const batchGroupSaving = ref(false);
+const batchKeyVisible = ref(false);
+const batchKeyId = ref<number | undefined>(undefined);
+const batchKeySaving = ref(false);
+const keyOptions = ref<{ id: number; name: string }[]>([]);
+
+// 分组树扁平化为下拉选项（getGroupTree 返回树形结构）
+const flatGroups = computed(() => {
+    const out: { id: number; label: string }[] = [];
+    const walk = (nodes: any[], prefix: string) => {
+        for (const node of nodes || []) {
+            const label = prefix ? `${prefix} / ${node.label || node.name}` : node.label || node.name || `#${node.id}`;
+            out.push({ id: node.id, label });
+            if (node.children && node.children.length) walk(node.children, label);
+        }
+    };
+    walk(groupTreeList.value, '');
+    return out;
+});
+
+const onOpenBatchGroup = () => {
+    if (!selectedHostIds.value.length) return;
+    batchGroupId.value = undefined;
+    batchGroupOps.value = 'add';
+    fetchGroupTree();
+    batchGroupVisible.value = true;
+};
+
+const onOpenBatchKey = async () => {
+    if (!selectedHostIds.value.length) return;
+    batchKeyId.value = undefined;
+    const res = await keyApi.getKeyList({});
+    if (res && res.code === 200) keyOptions.value = res.data || [];
+    batchKeyVisible.value = true;
+};
+
+const onBatchGroupSave = async () => {
+    if (!batchGroupId.value) {
+        ElMessage.warning('请选择目标分组');
+        return;
+    }
+    batchGroupSaving.value = true;
+    try {
+        const res = await groupApi.groupInstanceOps({
+            groupId: batchGroupId.value,
+            instanceIds: selectedHostIds.value,
+            opsType: batchGroupOps.value,
+        });
+        if (res && res.code === 200) {
+            ElMessage.success(batchGroupOps.value === 'add' ? '已加入分组' : '已移出分组');
+            batchGroupVisible.value = false;
+            getTableData();
+        }
+    } finally {
+        batchGroupSaving.value = false;
+    }
+};
+
+const onBatchKeySave = async () => {
+    if (!batchKeyId.value) {
+        ElMessage.warning('请选择凭证');
+        return;
+    }
+    batchKeySaving.value = true;
+    try {
+        const res = await keyApi.batchBindInstances({
+            keyId: batchKeyId.value,
+            instanceIds: selectedHostIds.value,
+        });
+        if (res && res.code === 200) {
+            ElMessage.success('批量绑定凭证成功');
+            batchKeyVisible.value = false;
+            getTableData();
+        }
+    } finally {
+        batchKeySaving.value = false;
+    }
+};
 
 
 // 同步主机相关变量

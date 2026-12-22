@@ -248,7 +248,7 @@
 				<el-select v-model="state.diffToId" size="small" placeholder="新版本" style="width: 130px">
 					<el-option v-for="item in state.versions" :key="item.id" :label="`v${item.versionNo}`" :value="item.id" />
 				</el-select>
-				<el-button size="small" plain type="primary" class="ml10" :disabled="!state.diffFromId || !state.diffToId || state.diffFromId === state.diffToId" @click="onOpenDiff">
+				<el-button size="small" plain type="primary" class="ml10" v-auths="['config:template:diff']" :disabled="!state.diffFromId || !state.diffToId || state.diffFromId === state.diffToId" @click="onOpenDiff">
 					对比
 				</el-button>
 				<el-button size="small" plain class="ml10" @click="loadVersions">刷新</el-button>
@@ -268,7 +268,7 @@
 				</el-table-column>
 				<el-table-column label="操作" width="250">
 					<template #default="scope">
-						<el-button size="small" text type="primary" @click="onViewVersion(scope.row)">查看</el-button>
+						<el-button size="small" text type="primary" v-auths="['config:template:version-detail']" @click="onViewVersion(scope.row)">查看</el-button>
 						<el-button
 							size="small"
 							text
