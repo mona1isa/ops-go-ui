@@ -120,6 +120,7 @@
                             <div class="step-title">
                                 <span class="step-name">{{ item.step?.stepName }}</span>
                                 <el-tag :type="getStepStatusTag(item.step?.status)" size="small">{{ getStepStatusLabel(item.step?.status) }}</el-tag>
+                                <el-tag :type="getStepTypeTag(item.templateType)" size="small" effect="plain">{{ getStepTypeLabel(item.templateType) }}</el-tag>
                                 <span class="step-time" v-if="item.step?.startedAt">{{ item.step?.startedAt }} ~ {{ item.step?.finishedAt || '执行中' }}</span>
                             </div>
                         </template>
@@ -233,6 +234,17 @@ const getStepStatusLabel = (status: number) => {
 const getStepStatusTag = (status: number): any => {
     const map: Record<number, any> = { 1: 'info', 2: 'warning', 3: 'success', 4: 'danger', 5: 'info' };
     return map[status] || 'info';
+};
+
+// 步骤引用的任务模板类型：1 命令 / 2 脚本 / 3 文件分发
+const getStepTypeLabel = (type: number) => {
+    const map: Record<number, string> = { 1: '命令', 2: '脚本', 3: '文件分发' };
+    return map[type] || '未知';
+};
+
+const getStepTypeTag = (type: number): any => {
+    const map: Record<number, any> = { 1: 'success', 2: 'warning', 3: 'info' };
+    return map[type] || 'info';
 };
 
 const formatDuration = (ms: number) => {
